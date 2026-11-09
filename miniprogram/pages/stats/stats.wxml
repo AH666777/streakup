@@ -1,0 +1,84 @@
+<!-- 总览数据看板（项目书 §1.1「我的-数据统计」） -->
+<view class="page {{ themeClass }}">
+  <view class="seg-wrap">
+    <view class="seg">
+      <view
+        wx:for="{{ ranges }}"
+        wx:key="days"
+        class="seg-item {{ item.days === range ? 'active' : '' }}"
+        data-days="{{ item.days }}"
+        bindtap="onRange"
+      >{{ item.label }}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{ loading && !loaded }}" class="loading">加载中…</view>
+
+  <block wx:else>
+    <!-- 命中云端读取上限：说明习惯/记录太多，本次统计不完整 -->
+    <view class="truncated-tip" wx:if="{{ data.truncated }}">
+      <text class="sub">数据较多，本次统计只覆盖了最近的部分记录</text>
+    </view>
+
+    <!-- 汇总卡 -->
+    <view class="summary">
+      <view class="summary-item">
+        <text class="summary-num">{{ data.weekRate }}<text class="summary-unit">%</text></text>
+        <text class="summary-label">本周完成率</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-num">{{ data.maxStreak }}</text>
+        <text class="summary-label">最长连续(天)</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-num">{{ data.totalCheckins }}</text>
+        <text class="summary-label">累计打卡</text>
+      </view>
+    </view>
+
+    <!-- 本周每日 -->
+    <view class="card">
+      <text class="card-title">本周完成情况</text>
+      <view class="bar-row">
+        <view class="bar-col" wx:for="{{ data.weekdaySeries }}" wx:key="index">
+          <text class="bar-value">{{ item }}</text>
+          <view class="bar-track">
+            <view class="bar-fill" style="height:{{ weekdayHeights[index] }}%"></view>
+          </view>
+          <text class="bar-label {{ index === todayIndex ? 'today' : '' }}">{{ data.weekdayLabels[index] }}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 区间对比 -->
+    <view class="card" wx:if="{{ data.rangeSeries.length }}">
+      <view class="row-between card-head">
+        <text class="card-title">每周完成率趋势</text>
+        <text class="sub">区间 {{ data.rangeRate }}%</text>
+      </view>
+      <view class="line-chart">
+        <canvas type="2d" id="trend" class="trend-canvas"></canvas>
+      </view>
+      <!-- 口径说明：每个点是一个完整自然周，最后一个点（本周）按已过天数折算，
+           不写清楚用户会把「本周偏低」误读成退步 -->
+      <text class="chart-note">每周一个点 · 本周按已过天数折算</text>
+    </view>
+
+    <!-- Top 习惯 -->
+    <view class="card" wx:if="{{ data.topHabits.length }}">
+      <text class="card-title">习惯排行（按当前连续）</text>
+      <view class="rank-item" wx:for="{{ data.topHabits }}" wx:key="id">
+        <text class="rank-icon" style="background:{{ item.color }}1A">{{ item.icon }}</text>
+        <text class="rank-name">{{ item.name }}</text>
+        <text class="rank-value">🔥 {{ item.streak }}{{ item.streakUnit === 'week' ? ' 周' : ' 天' }} · 累计 {{ item.totalCount }}</text>
+      </view>
+    </view>
+
+    <empty-tip
+      wx:if="{{ !data.totalHabits }}"
+      icon="📊"
+      text="暂无统计数据"
+      desc="创建习惯并开始打卡后，这里会显示完成率与趋势"
+    />
+  </block>
+</view>

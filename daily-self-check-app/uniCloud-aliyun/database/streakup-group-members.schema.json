@@ -1,0 +1,37 @@
+{
+  "bsonType": "object",
+  "required": ["uid", "groupId"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "uid": {
+      "title": "成员用户 id",
+      "bsonType": "string"
+    },
+    "groupId": {
+      "title": "所属小组",
+      "bsonType": "string"
+    },
+    "habitIds": {
+      "title": "该成员参与统计的习惯（空则用小组的 habits）",
+      "bsonType": "array",
+      "items": {
+        "bsonType": "string"
+      }
+    },
+    "nickname": {
+      "title": "昵称",
+      "bsonType": "string"
+    },
+    "createdAt": {
+      "bsonType": "int"
+    }
+  }
+}

@@ -1,0 +1,169 @@
+.page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+}
+
+/* ---------- 顶部 ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 20rpx;
+}
+.header-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--gray-9, #1f2329);
+}
+.header-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--gray-4, #98a0ae);
+}
+
+/* ---------- 连续天数条 ---------- */
+.streak-bar {
+  display: flex;
+  margin: 8rpx 24rpx 28rpx;
+  padding: 24rpx 0;
+  background: var(--card-bg);
+  border-radius: var(--card-radius, 24rpx);
+  box-shadow: 0 2rpx 12rpx rgba(31, 35, 41, 0.04);
+}
+.streak-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.streak-num {
+  font-size: 36rpx;
+  font-weight: 700;
+}
+.streak-label {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--gray-4, #98a0ae);
+}
+
+/* ---------- 分组标题 ---------- */
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 32rpx 16rpx;
+}
+
+.loading {
+  padding: 80rpx 0;
+  text-align: center;
+  color: var(--gray-4, #98a0ae);
+  font-size: 26rpx;
+}
+
+/* ---------- 习惯卡片 ---------- */
+.habit-card {
+  display: flex;
+  align-items: flex-start;
+  margin: 0 24rpx 20rpx;
+  padding: 28rpx;
+  background: var(--card-bg);
+  border-radius: var(--card-radius, 24rpx);
+  box-shadow: 0 2rpx 12rpx rgba(31, 35, 41, 0.04);
+}
+.habit-main {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.habit-card:active .habit-main { opacity: 0.7; }
+
+.habit-icon {
+  width: 84rpx;
+  height: 84rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22rpx;
+  font-size: 42rpx;
+}
+.habit-body {
+  flex: 1;
+  margin-left: 24rpx;
+  min-width: 0;
+  overflow: hidden;
+}
+.habit-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--gray-9, #1f2329);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.habit-meta { margin-top: 14rpx; }
+.habit-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+.habit-remind {
+  font-size: 22rpx;
+  color: var(--gray-4, #98a0ae);
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+.tag {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  margin-right: 10rpx;
+  border-radius: 8rpx;
+  background: var(--gray-1, #f5f6f8);
+  color: var(--gray-4, #98a0ae);
+  font-size: 22rpx;
+}
+.tag-streak {
+  background: #fff3e8;
+  color: #e08a2e;
+}
+/* 周配额进度：与 streak 的橙色区分开，避免两个标签视觉打架 */
+.tag-week {
+  background: #e8f6f0;
+  color: #2BA471;
+}
+.tag-done {
+  background: #e8f6f0;
+  color: #2BA471;
+  font-weight: 600;
+}
+/* 今天不是该习惯的执行日：整卡降透明度，但仍留在列表里，避免用户以为习惯丢了 */
+.tag-rest {
+  background: var(--gray-1, #f5f6f8);
+  color: var(--gray-5, #8a929e);
+}
+.card-inactive .habit-main { opacity: 0.45; }
+
+/* ---------- FAB ---------- */
+.fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: 140rpx;
+  width: 108rpx;
+  height: 108rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 54rpx;
+  background: var(--green, #2BA471);
+  color: var(--text-inverse);
+  font-size: 60rpx;
+  font-weight: 300;
+  box-shadow: 0 8rpx 24rpx rgba(43, 164, 113, 0.35);
+}
+.fab:active { transform: scale(0.94); }

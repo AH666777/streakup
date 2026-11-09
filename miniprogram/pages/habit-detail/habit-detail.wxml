@@ -1,0 +1,90 @@
+<!-- 习惯详情：热力图 + 统计 + 打卡日历（项目书 §1.1） -->
+<view class="page {{ themeClass }}" wx:if="{{ habit }}">
+  <!-- 头部信息 -->
+  <view class="hero" style="background:{{ habit.color }}14">
+    <view class="hero-icon" style="background:{{ habit.color }}22;color:{{ habit.color }}">{{ habit.icon }}</view>
+    <text class="hero-name">{{ habit.name }}</text>
+    <text class="hero-freq">{{ freqText }} · 每日 {{ habit.targetCount }} 次{{ habit.remindAt ? ' · 提醒 ' + habit.remindAt : '' }}</text>
+
+    <view class="hero-numbers">
+      <view class="hero-num-item">
+        <text class="hero-num">{{ habit.streak || 0 }}<text class="hero-unit">{{ streakUnitText }}</text></text>
+        <text class="hero-num-label">当前连续</text>
+      </view>
+      <view class="hero-num-item">
+        <text class="hero-num">{{ habit.maxStreak || 0 }}<text class="hero-unit">{{ streakUnitText }}</text></text>
+        <text class="hero-num-label">最长连续</text>
+      </view>
+      <view class="hero-num-item">
+        <text class="hero-num">{{ habit.totalCount || 0 }}</text>
+        <text class="hero-num-label">累计次数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 热力图 -->
+  <view class="card">
+    <view class="row-between card-head">
+      <text class="card-title">打卡热力图</text>
+      <text class="sub">近 {{ weeks }} 周</text>
+    </view>
+    <heatmap dates="{{ heatmapDates }}" counts="{{ heatmapCounts }}" weeks="{{ weeks }}" dark="{{ isDark }}" />
+    <text class="sub hm-note">每周 7 格，共 {{ weeks }} 周；颜色越深代表当天打卡次数越多</text>
+  </view>
+
+  <!-- 今日打卡 -->
+  <view class="card">
+    <view class="row-between card-head">
+      <text class="card-title">今日打卡</text>
+      <text class="sub">{{ todayDone ? '已完成' : (targetToday ? '待完成' : '今日不适用') }}</text>
+    </view>
+
+    <!-- 本周配额进度：分区排期时两个池分开显示 -->
+    <view class="week-progress" wx:if="{{ weekText }}">
+      <view class="row-between">
+        <text class="sub">本周进度</text>
+        <text class="week-num">{{ weekText }}</text>
+      </view>
+      <text class="sub week-seg" wx:if="{{ weekSegmentText }}">{{ weekSegmentText }}</text>
+    </view>
+
+    <view class="today-row">
+      <text class="today-count">{{ todayCount }} / {{ habit.targetCount || 1 }}</text>
+      <checkin-button
+        id="detail-btn"
+        done="{{ todayDone }}"
+        count="{{ todayCount }}"
+        target-count="{{ habit.targetCount || 1 }}"
+        disabled="{{ !targetToday }}"
+        bind:checkin="onCheckin"
+      />
+    </view>
+    <text class="sub today-hint" wx:if="{{ !targetToday }}">这个习惯只在{{ habit.frequency.scope === 'workday' ? '工作日' : '休息日' }}执行，今天不计入完成率</text>
+    <view class="remark-row">
+      <input
+        class="remark-input"
+        placeholder="加一句备注（可选）"
+        value="{{ remark }}"
+        bindinput="onRemark"
+        maxlength="100"
+      />
+    </view>
+    <!-- 补卡：仅昨天可补（项目书 §1.1） -->
+    <view class="makeup-row" wx:if="{{ canMakeup }}">
+      <text class="sub makeup-text">昨天忘了打卡？</text>
+      <text class="makeup-link" bindtap="onMakeup">补一张</text>
+    </view>
+  </view>
+
+  <!-- 管理操作 -->
+  <view class="cell-group">
+    <view class="cell cell-arrow" bindtap="goEdit">编辑习惯</view>
+    <view class="cell cell-arrow" bindtap="onArchive">归档（不再出现在今日列表）</view>
+    <view class="cell cell-arrow" bindtap="onRemove">彻底删除（含全部记录）</view>
+  </view>
+</view>
+
+<view wx:else class="loading-page">
+  <text wx:if="{{ !loading }}">习惯不存在</text>
+  <text wx:else>加载中…</text>
+</view>

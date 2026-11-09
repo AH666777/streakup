@@ -1,0 +1,61 @@
+{
+  "name": "StreakUp",
+  "__comment_appid": "当前为占位值，不是真实 DCloud 应用 ID。uniCloud 的默认服务空间由此appid 推导，占位值会导致控制台报「使用默认服务空间 spaceId: mp-xxxx」且无法访问数据库。请在 HBuilderX 中打开 manifest.json 可视化界面，点「重新获取」获取真实 appid，或手动填写。真实 appid 获取地址：https://dev.dcloud.net.cn/pages/app/list",
+  "appid": "__UNI__STREAKUP",
+  "description": "习惯打卡自律小程序：可视化连续天数 + 社交监督",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3,
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "waiting": true,
+      "autoclose": true,
+      "delay": 0
+    },
+    "modules": {},
+    "distribute": {
+      "android": {
+        "permissions": []
+      },
+      "ios": {},
+      "sdkConfigs": {}
+    }
+  },
+
+  "quickapp": {},
+
+  "mp-weixin": {
+    "__comment_appid": "微信小程序 appid，2026-07-10 于 mp.weixin.qq.com 注册获取。AppSecret 不要填进代码，只在需要调用微信服务端接口时通过环境变量传入。",
+    "appid": "wx7d1b5b894f42080a",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "lazyCodeLoading": "requiredComponents",
+    "permission": {},
+    "requiredPrivateInfos": []
+  },
+
+  "h5": {
+    "title": "StreakUp 打卡自律",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    },
+    "optimization": {
+      "treeShaking": {
+        "enable": true
+      }
+    }
+  },
+
+  "vueVersion": "3"
+}

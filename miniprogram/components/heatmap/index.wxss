@@ -1,0 +1,28 @@
+.hm-wrap {
+  width: 100%;
+}
+.hm-canvas {
+  display: block;
+  width: 100%;
+}
+.hm-legend {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+.hm-legend-text {
+  font-size: 20rpx;
+  color: var(--gray-4, #98a0ae);
+  margin: 0 10rpx;
+}
+.hm-legend-item {
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 6rpx;
+  margin: 0 4rpx;
+}
+.hm-tip {
+  margin-left: 20rpx;
+  font-size: 22rpx;
+  color: var(--gray-4, #98a0ae);
+}

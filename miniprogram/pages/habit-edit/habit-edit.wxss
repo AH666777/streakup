@@ -1,0 +1,140 @@
+.page {
+  min-height: 100vh;
+  padding: 24rpx 0 60rpx;
+}
+
+/* ---------- 预览 ---------- */
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 0 32rpx;
+}
+.preview-icon {
+  width: 120rpx;
+  height: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34rpx;
+  font-size: 60rpx;
+}
+.preview-name {
+  margin-top: 18rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+.preview-freq {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: var(--gray-4, #98a0ae);
+}
+
+.card { margin-bottom: 24rpx; }
+.card-title { display: block; margin-bottom: 20rpx; }
+
+/* ---------- 图标 / 颜色 ---------- */
+.icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.icon-item {
+  width: 96rpx;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 12rpx 12rpx 0;
+  border-radius: 20rpx;
+  background: var(--gray-1, #f5f6f8);
+  font-size: 44rpx;
+  border: 4rpx solid transparent;
+}
+.icon-item.active { border-color: var(--green, #2BA471); background: var(--green-light, #E8F6F0); }
+
+.color-row { display: flex; flex-wrap: wrap; }
+.color-item {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+  margin-right: 20rpx;
+  border: 6rpx solid transparent;
+  box-sizing: border-box;
+}
+.color-item.active { border-color: var(--gray-9, #1f2329); }
+
+/* ---------- 频次分段控件 ---------- */
+.seg {
+  display: flex;
+  background: var(--gray-1, #f5f6f8);
+  border-radius: 16rpx;
+  padding: 6rpx;
+}
+.seg-item {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: var(--gray-6, #626a76);
+}
+.seg-item.active {
+  background: var(--card-bg);
+  color: var(--green, #2BA471);
+  font-weight: 600;
+  box-shadow: 0 2rpx 6rpx rgba(31, 35, 41, 0.06);
+}
+
+.freq-extra { margin-top: 24rpx; }
+.freq-label { font-size: 26rpx; color: var(--gray-6, #626a76); }
+.freq-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--green, #2BA471);
+}
+
+/* 说明性小字：跟在字段 / 分段控件下面，避免用户误解题意 */
+.field-hint {
+  padding: 0 24rpx 20rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--gray-4, #98a0ae);
+}
+.scope-hint { display: block; margin-top: 16rpx; }
+
+/* 开关行：左侧两行文案，右侧 switch */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+.switch-text { display: flex; flex-direction: column; flex: 1; padding-right: 16rpx; }
+.switch-text .sub { margin-top: 6rpx; }
+
+.week-row { display: flex; }
+.week-item {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  margin-right: 10rpx;
+  border-radius: 14rpx;
+  background: var(--gray-1, #f5f6f8);
+  font-size: 26rpx;
+  color: var(--gray-6, #626a76);
+}
+.week-item:last-child { margin-right: 0; }
+.week-item.active {
+  background: var(--green-light, #E8F6F0);
+  color: var(--green, #2BA471);
+  font-weight: 600;
+}
+/* 不在适用段内的星期：压低存在感，且 .off 的权重排在 .active 之后，
+   保证即使祖先数据里残留了选中状态也不会显示成绿色 */
+.week-item.off {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+
+/* ---------- 底部提交 ---------- */
+.footer { padding: 24rpx 24rpx 0; }

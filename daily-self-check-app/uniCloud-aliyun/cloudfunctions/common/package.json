@@ -1,0 +1,6 @@
+{
+  "name": "streakup-common",
+  "version": "1.0.0",
+  "description": "Streakup uniCloud 公共模块",
+  "main": "index.js"
+}

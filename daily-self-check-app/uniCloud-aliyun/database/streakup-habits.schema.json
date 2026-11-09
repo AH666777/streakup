@@ -1,0 +1,118 @@
+{
+  "bsonType": "object",
+  "required": ["uid", "name", "frequency"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "uid": {
+      "title": "所属用户",
+      "bsonType": "string",
+      "trim": "both",
+      "description": "uni-id 的 uid；未接 uni-id 时为 clientIP+UA 派生的游客 id"
+    },
+    "name": {
+      "title": "习惯名称",
+      "bsonType": "string",
+      "trim": "both",
+      "maxLength": 20
+    },
+    "icon": {
+      "title": "图标",
+      "bsonType": "string",
+      "maxLength": 8
+    },
+    "color": {
+      "title": "主题色",
+      "bsonType": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "frequency": {
+      "title": "频次",
+      "bsonType": "object",
+      "properties": {
+        "type": {
+          "bsonType": "string",
+          "enum": [
+            { "text": "每天", "value": "daily" },
+            { "text": "每周", "value": "weekly" },
+            { "text": "自定义", "value": "custom" }
+          ]
+        },
+        "times": {
+          "title": "每周次数（type=weekly）",
+          "bsonType": "int",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "days": {
+          "title": "星期几（type=custom），1=周一 7=周日",
+          "bsonType": "array",
+          "items": {
+            "bsonType": "int",
+            "minimum": 1,
+            "maximum": 7
+          }
+        }
+      }
+    },
+    "targetCount": {
+      "title": "每日目标次数",
+      "bsonType": "int",
+      "minimum": 1,
+      "maximum": 99,
+      "defaultValue": 1
+    },
+    "remindAt": {
+      "title": "提醒时刻 HH:mm，空串表示不提醒",
+      "bsonType": "string"
+    },
+    "remindTemplateId": {
+      "title": "该习惯专用的订阅消息模板 id（可选）",
+      "bsonType": "string"
+    },
+    "streak": {
+      "title": "当前连续天数（云端唯一维护）",
+      "bsonType": "int",
+      "minimum": 0,
+      "defaultValue": 0
+    },
+    "maxStreak": {
+      "title": "历史最长连续",
+      "bsonType": "int",
+      "minimum": 0,
+      "defaultValue": 0
+    },
+    "totalCount": {
+      "title": "累计打卡次数",
+      "bsonType": "int",
+      "minimum": 0,
+      "defaultValue": 0
+    },
+    "lastCheckDate": {
+      "title": "最后一次打卡日期 YYYY-MM-DD",
+      "bsonType": "string"
+    },
+    "archived": {
+      "title": "是否归档",
+      "bsonType": "bool",
+      "defaultValue": false
+    },
+    "sort": {
+      "title": "排序权重（项目书 §7.3：避免端上排序）",
+      "bsonType": "int"
+    },
+    "createdAt": {
+      "bsonType": "int"
+    },
+    "updatedAt": {
+      "bsonType": "int"
+    }
+  }
+}

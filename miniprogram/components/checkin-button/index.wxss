@@ -1,0 +1,66 @@
+.btn-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 148rpx;
+  height: 72rpx;
+  padding: 0 28rpx;
+  border-radius: 36rpx;
+  background: var(--green, #2BA471);
+  color: var(--text-inverse);
+  overflow: hidden;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.btn-wrap.pressed { transform: scale(0.92); }
+.btn-wrap.done {
+  background: var(--green-light, #E8F6F0);
+  color: var(--green, #2BA471);
+}
+/* 请求进行中：降低饱和度 + 轻微呼吸，明确"点不动" */
+.btn-wrap.loading {
+  opacity: 0.62;
+  animation: btn-pulse 1s ease-in-out infinite;
+}
+@keyframes btn-pulse {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 0.85; }
+}
+
+.btn-inner {
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.btn-icon {
+  font-size: 30rpx;
+  line-height: 1;
+  margin-right: 8rpx;
+  font-weight: 600;
+}
+.btn-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-mask {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translate(-50%, -50%);
+  animation: ripple 0.5s ease-out forwards;
+  z-index: 1;
+}
+@keyframes ripple {
+  to {
+    width: 300rpx;
+    height: 300rpx;
+    opacity: 0;
+  }
+}

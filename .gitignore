@@ -1,0 +1,47 @@
+# 依赖
+node_modules/
+miniprogram_npm/
+
+# ⚠️ 例外：云函数里的 common 是**部署产物**，不是 npm 能还原的依赖。
+# 每个云函数只打包自身目录，require('common') 靠 node_modules/common 的真实副本。
+# 忽略了它们 = clone 之后云函数冷启动直接 MODULE_NOT_FOUND（见 tools/sync-common.js）。
+# git 的否定规则要求逐级把父目录放回来，顺序不能改。
+!cloudfunctions/*/node_modules/
+cloudfunctions/*/node_modules/*
+!cloudfunctions/*/node_modules/common/
+!cloudfunctions/*/node_modules/common/**
+
+# 微信开发者工具的本地私有配置（本机设置，不应进仓库）
+project.private.config.json
+
+# 微信开发者工具本地产物
+.wxcache/
+
+# 云函数本地配置（含 VIP 调试口令，切勿提交）
+.env
+.env.local
+
+# 密钥类文件：AppSecret 只存在于微信公众平台，绝不能进代码库
+*secret*.json
+*.pem
+*.key
+
+# 云函数私有配置（sendRemind/config.js 里的 DCloud_APPID 等属公开信息，
+# 但若后续把真实 AppSecret 填进去，需把该文件加入本列表）
+
+# 日志与系统文件
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# uni-app / HBuilderX 构建产物（daily-self-check-app/unpackage，约 1.8MB）
+# 之前没忽略，每次改动都会把编译产物一起带进版本库
+unpackage/
+*/unpackage/
+.sourcemap/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,16 @@
+<!-- checkin-button：打卡按钮（按压动画 + 触感反馈 + 防抖） -->
+<!-- ⚠️ 必须把 pressed 拼进 class：wxss 里有 .btn-wrap.pressed 的缩放动画，
+     之前 class 只绑了 status，那行样式永远不会命中，按压没有任何反馈。 -->
+<view
+  class="btn-wrap {{status}} {{pressed ? 'pressed' : ''}}"
+  hover-class="none"
+  bindtouchstart="onTouchStart"
+  bindtouchend="onTouchEnd"
+  bindtouchcancel="onTouchCancel"
+>
+  <view class="btn-inner">
+    <text class="btn-icon">{{ status === 'done' ? '✓' : '＋' }}</text>
+    <text class="btn-text">{{ label }}</text>
+  </view>
+  <view class="btn-mask" wx:if="{{ animating }}"></view>
+</view>

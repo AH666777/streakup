@@ -1,0 +1,55 @@
+.page {
+  min-height: 100vh;
+  padding: 24rpx 0 60rpx;
+  background: var(--page-bg);
+}
+
+.archive-hint {
+  margin: 0 24rpx 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: var(--card-radius, 24rpx);
+  background: var(--card-bg);
+  color: var(--gray-4, #98a0ae);
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+
+.archive-loading,
+.archive-empty {
+  padding: 120rpx 40rpx;
+  text-align: center;
+  color: var(--gray-4, #98a0ae);
+}
+/* text 是 inline，不设 block 三行会连成一句 */
+.archive-empty .empty-icon,
+.archive-empty .empty-title,
+.archive-empty .empty-desc { display: block; }
+.empty-icon { font-size: 72rpx; margin-bottom: 24rpx; }
+.empty-title { font-size: 30rpx; color: var(--text-primary, #1a1d24); margin-bottom: 12rpx; }
+.empty-desc { font-size: 24rpx; line-height: 1.7; }
+
+.archive-row {
+  padding: 28rpx 32rpx;
+  border-bottom: 2rpx solid var(--gray-2);
+}
+.archive-row:last-child { border-bottom: none; }
+.archive-main { display: flex; align-items: center; }
+.archive-icon { font-size: 44rpx; margin-right: 20rpx; }
+.archive-info { display: flex; flex-direction: column; flex: 1; }
+.archive-name { font-size: 30rpx; font-weight: 600; color: var(--text-primary, #1a1d24); }
+.archive-meta,
+.archive-date { font-size: 24rpx; color: var(--gray-4, #98a0ae); margin-top: 6rpx; }
+
+.archive-actions { display: flex; justify-content: flex-end; margin-top: 20rpx; }
+.mini-btn {
+  margin: 0 0 0 16rpx;
+  padding: 0 28rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  font-size: 24rpx;
+  border-radius: 28rpx;
+  background: var(--gray-2, #eceef1);
+  color: var(--text-primary, #1a1d24);
+}
+.mini-btn::after { border: none; }
+.mini-btn.danger { background: rgba(227, 77, 89, 0.12); color: #e34d59; }

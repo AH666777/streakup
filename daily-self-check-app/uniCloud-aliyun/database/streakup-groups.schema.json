@@ -1,0 +1,50 @@
+{
+  "bsonType": "object",
+  "required": ["name", "habitIds"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "name": {
+      "title": "小组名称",
+      "bsonType": "string"
+    },
+    "habitIds": {
+      "title": "小组内共同打卡的习惯",
+      "bsonType": "array",
+      "items": {
+        "bsonType": "string"
+      }
+    },
+    "ownerUid": {
+      "title": "组长",
+      "bsonType": "string"
+    },
+    "rankSnapshot": {
+      "title": "排行榜快照，由 dailyJob 每日刷新，避免端上实时计算",
+      "bsonType": "array",
+      "items": {
+        "bsonType": "object",
+        "properties": {
+          "rank": { "bsonType": "int" },
+          "uid": { "bsonType": "string" },
+          "nickname": { "bsonType": "string" },
+          "streak": { "bsonType": "int" }
+        }
+      }
+    },
+    "rankUpdatedAt": {
+      "title": "快照刷新日期",
+      "bsonType": "string"
+    },
+    "createdAt": {
+      "bsonType": "int"
+    }
+  }
+}

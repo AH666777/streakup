@@ -1,0 +1,40 @@
+{
+  "bsonType": "object",
+  "required": ["uid"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "uid": {
+      "title": "用户 id",
+      "bsonType": "string",
+      "trim": "both"
+    },
+    "vipType": {
+      "title": "会员类型",
+      "bsonType": "string",
+      "enum": [
+        { "text": "非会员", "value": "none" },
+        { "text": "月会员", "value": "month" },
+        { "text": "年会员", "value": "year" }
+      ],
+      "defaultValue": "none"
+    },
+    "vipExpireAt": {
+      "title": "到期日 YYYY-MM-DD，空串表示永久",
+      "bsonType": "string"
+    },
+    "createdAt": {
+      "bsonType": "int"
+    },
+    "updatedAt": {
+      "bsonType": "int"
+    }
+  }
+}

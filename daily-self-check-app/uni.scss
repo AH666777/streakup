@@ -1,0 +1,117 @@
+/* 全局样式（由原生 app.wxss 平移，rpx 单位 H5 与小程序通用） */
+page {
+  --green: #2BA471;
+  --green-light: #E8F6F0;
+  --gray-1: #f5f6f8;
+  --gray-2: #eceef1;
+  --gray-3: #c9ced6;
+  --gray-4: #98a0ae;
+  --gray-6: #626a76;
+  --gray-9: #1f2329;
+  --danger: #e34d59;
+  --card-radius: 24rpx;
+
+  background: var(--gray-1);
+  color: var(--gray-9);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+view, text, button, input, textarea {
+  box-sizing: border-box;
+}
+
+/* ---------- 通用卡片 ---------- */
+.card {
+  background: #fff;
+  border-radius: var(--card-radius);
+  padding: 32rpx;
+  margin: 0 24rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(31, 35, 41, 0.04);
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--gray-9);
+}
+
+.muted { color: var(--gray-4); }
+.sub { font-size: 24rpx; color: var(--gray-4); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active { opacity: 0.85; transform: scale(0.985); }
+.btn-primary { background: var(--green); color: #fff; }
+.btn-ghost { background: var(--gray-2); color: var(--gray-6); }
+.btn-danger { background: #fdecee; color: var(--danger); }
+.btn-disabled { opacity: 0.45; }
+
+/* H5端 button 默认样式需要重置 */
+button { background: none; border: none; padding: 0; margin: 0; line-height: 1.5; }
+button::after { border: none; }
+
+/* ---------- 表单 ---------- */
+.field {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid var(--gray-2);
+}
+.field:last-child { border-bottom: none; }
+.field-label {
+  width: 160rpx;
+  flex-shrink: 0;
+  color: var(--gray-6);
+  font-size: 28rpx;
+}
+.field-value { flex: 1; text-align: right; }
+.field-value input, .field-value textarea {
+  width: 100%;
+  text-align: right;
+  font-size: 28rpx;
+  color: var(--gray-9);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.field-value input::placeholder, .field-value textarea::placeholder { color: var(--gray-3); }
+
+.cell-group {
+  background: #fff;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  margin: 0 24rpx 24rpx;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 32rpx;
+  border-bottom: 2rpx solid var(--gray-2);
+  font-size: 28rpx;
+}
+.cell:last-child { border-bottom: none; }
+.cell-arrow::after {
+  content: '';
+  width: 14rpx; height: 14rpx;
+  border-right: 3rpx solid var(--gray-3);
+  border-bottom: 3rpx solid var(--gray-3);
+  transform: rotate(-45deg);
+  margin-left: 12rpx;
+}
+
+/* ---------- 布局 ---------- */
+.row { display: flex; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-1 { flex: 1; }

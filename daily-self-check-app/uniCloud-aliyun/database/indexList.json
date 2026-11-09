@@ -1,0 +1,66 @@
+[
+  {
+    "CollectionName": "streakup-habits",
+    "IndexName": "idx_uid_archived_sort",
+    "MgoKeySchema": [
+      { "AttributeName": "uid", "KeyType": "HASH" },
+      { "AttributeName": "archived", "KeyType": "RANGE" },
+      { "AttributeName": "sort", "KeyType": "RANGE" }
+    ],
+    "MgoIndexKeys": [
+      { "Name": "uid", "Direction": "1" },
+      { "Name": "archived", "Direction": "1" },
+      { "Name": "sort", "Direction": "1" }
+    ],
+    "IndexType": "GlobalSecondaryIndex",
+    "Unique": false
+  },
+  {
+    "CollectionName": "streakup-checkins",
+    "IndexName": "idx_uid_habitId_date",
+    "MgoKeySchema": [
+      { "AttributeName": "uid", "KeyType": "HASH" },
+      { "AttributeName": "habitId", "KeyType": "RANGE" },
+      { "AttributeName": "date", "KeyType": "RANGE" }
+    ],
+    "MgoIndexKeys": [
+      { "Name": "uid", "Direction": "1" },
+      { "Name": "habitId", "Direction": "1" },
+      { "Name": "date", "Direction": "1" }
+    ],
+    "IndexType": "GlobalSecondaryIndex",
+    "Unique": false
+  },
+  {
+    "CollectionName": "streakup-checkins",
+    "IndexName": "idx_uid_date",
+    "MgoKeySchema": [
+      { "AttributeName": "uid", "KeyType": "HASH" },
+      { "AttributeName": "date", "KeyType": "RANGE" }
+    ],
+    "MgoIndexKeys": [
+      { "Name": "uid", "Direction": "1" },
+      { "Name": "date", "Direction": "1" }
+    ],
+    "IndexType": "GlobalSecondaryIndex",
+    "Unique": false,
+    "Comment": "getHeatmap / getStats / todayCheckinMap 的高频查询，走这个避免全表扫"
+  },
+  {
+    "CollectionName": "streakup-members",
+    "IndexName": "idx_uid",
+    "MgoKeySchema": [{ "AttributeName": "uid", "KeyType": "HASH" }],
+    "MgoIndexKeys": [{ "Name": "uid", "Direction": "1" }],
+    "IndexType": "GlobalSecondaryIndex",
+    "Unique": true,
+    "Comment": "一个用户一条会员记录，checkVip 每次都查"
+  },
+  {
+    "CollectionName": "streakup-group-members",
+    "IndexName": "idx_groupId",
+    "MgoKeySchema": [{ "AttributeName": "groupId", "KeyType": "HASH" }],
+    "MgoIndexKeys": [{ "Name": "groupId", "Direction": "1" }],
+    "IndexType": "GlobalSecondaryIndex",
+    "Unique": false
+  }
+]

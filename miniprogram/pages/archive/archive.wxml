@@ -1,0 +1,29 @@
+<!-- 已归档习惯：恢复 / 彻底删除 -->
+<view class="page {{themeClass}}">
+  <view class="archive-hint">归档的习惯不会出现在今日列表，也不计入统计。恢复后历史打卡数据完整保留。</view>
+
+  <view wx:if="{{loading}}" class="archive-loading">加载中…</view>
+
+  <view wx:elif="{{list.length === 0}}" class="archive-empty">
+    <text class="empty-icon">📦</text>
+    <text class="empty-title">还没有归档的习惯</text>
+    <text class="empty-desc">在习惯详情页可以归档暂时不想坚持的习惯</text>
+  </view>
+
+  <view wx:else class="cell-group">
+    <view class="archive-row" wx:for="{{list}}" wx:key="_id">
+      <view class="archive-main">
+        <text class="archive-icon">{{item.icon}}</text>
+        <view class="archive-info">
+          <text class="archive-name">{{item.name}}</text>
+          <text class="archive-meta">{{item.freqText}} · 累计 {{item.totalCount}} 次</text>
+          <text class="archive-date">{{item.archivedText}}</text>
+        </view>
+      </view>
+      <view class="archive-actions">
+        <button class="mini-btn" data-id="{{item._id}}" bindtap="onRestore">恢复</button>
+        <button class="mini-btn danger" data-id="{{item._id}}" bindtap="onRemove">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,45 @@
+<!-- 我的：会员状态 / 设置 / 关于 -->
+<view class="page {{ themeClass }}">
+  <!-- 会员卡 -->
+  <view class="vip-card {{ vip.isVip ? 'is-vip' : '' }}">
+    <view class="row-between">
+      <view>
+        <text class="vip-title">{{ vip.isVip ? '会员用户' : '免费版' }}</text>
+        <text class="vip-desc">{{ vip.isVip ? '已解锁全部功能' : '已创建 ' + vip.habitCount + ' / ' + vip.freeLimit + ' 个习惯' }}</text>
+      </view>
+      <button class="vip-btn" wx:if="{{ !vip.isVip }}" bindtap="onVip">开通会员</button>
+      <text class="vip-crown" wx:else>👑</text>
+    </view>
+    <view class="vip-benefits" wx:if="{{ !vip.isVip }}">
+      <text class="vip-benefit">· 无限习惯</text>
+      <text class="vip-benefit">· 高级数据看板与导出</text>
+      <text class="vip-benefit">· 主题皮肤</text>
+    </view>
+  </view>
+
+  <!-- 功能 -->
+  <view class="cell-group">
+    <view class="cell cell-arrow" bindtap="goStats">数据看板</view>
+    <view class="cell cell-arrow" bindtap="onReminderSetting">提醒设置</view>
+    <view class="cell cell-arrow" bindtap="onTheme">主题外观<text class="cell-value">{{ themeLabel }}</text></view>
+  </view>
+
+  <!-- 数据与隐私 -->
+  <view class="cell-group">
+    <view class="cell cell-arrow" bindtap="onExport">导出数据</view>
+    <view class="cell cell-arrow" bindtap="goArchive">已归档习惯</view>
+    <view class="cell cell-arrow" bindtap="onClearCache">清除本地缓存</view>
+    <view class="cell cell-arrow" bindtap="showPrivacy">隐私保护指引</view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="cell-group">
+    <view class="cell">版本号<text class="cell-value">{{ version }}</text></view>
+    <view class="cell cell-arrow" bindtap="onFeedback">意见反馈</view>
+  </view>
+
+  <view class="footer-note">
+    <text class="sub">坚持不是靠意志力，而是靠看得见的连续天数。</text>
+    <text class="sub">日帧 · StreakUp</text>
+  </view>
+</view>

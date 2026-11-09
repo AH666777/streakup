@@ -1,0 +1,23 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 48rpx;
+}
+.empty-icon { font-size: 96rpx; line-height: 1; }
+.empty-text {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  color: var(--gray-6, #626a76);
+}
+.empty-desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--gray-4, #98a0ae);
+  text-align: center;
+}
+.empty-btn {
+  margin-top: 40rpx;
+  width: 300rpx;
+  height: 80rpx;
+}

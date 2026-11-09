@@ -1,0 +1,119 @@
+.page { min-height: 100vh; padding-bottom: 60rpx; }
+
+/* ---------- 头部 ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 32rpx 32rpx;
+  margin-bottom: 24rpx;
+}
+.hero-icon {
+  width: 128rpx;
+  height: 128rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 36rpx;
+  font-size: 64rpx;
+}
+.hero-name {
+  margin-top: 20rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+.hero-freq {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--gray-6, #626a76);
+}
+.hero-numbers {
+  display: flex;
+  width: 100%;
+  margin-top: 32rpx;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 20rpx;
+  padding: 24rpx 0;
+}
+.hero-num-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--gray-9, #1f2329);
+}
+.hero-num-label {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--gray-4, #98a0ae);
+}
+/* 连续长度的单位：数字大、单位小，避免「3」后面跟一个大号「周」 */
+.hero-unit {
+  margin-left: 4rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: var(--gray-4, #98a0ae);
+}
+
+/* ---------- 卡片 ---------- */
+.card-head { margin-bottom: 24rpx; }
+.hm-note { display: block; margin-top: 12rpx; line-height: 1.6; }
+
+/* 本周配额进度 */
+.week-progress {
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+  border-radius: 16rpx;
+  background: var(--gray-1, #f5f6f8);
+}
+.week-num {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--green, #2BA471);
+}
+.week-seg { display: block; margin-top: 8rpx; }
+.today-hint { display: block; margin-top: 16rpx; }
+
+.today-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.today-count {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--gray-9, #1f2329);
+}
+.remark-row { margin-top: 24rpx; }
+.makeup-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+.makeup-text { margin-right: 12rpx; }
+.makeup-link {
+  font-size: 24rpx;
+  color: var(--green, #2BA471);
+  font-weight: 500;
+  padding: 6rpx 16rpx;
+  border: 2rpx solid var(--green, #2BA471);
+  border-radius: 24rpx;
+}
+.remark-input {
+  height: 76rpx;
+  padding: 0 24rpx;
+  background: var(--gray-1, #f5f6f8);
+  border-radius: 16rpx;
+  font-size: 26rpx;
+}
+
+.loading-page {
+  padding: 160rpx 0;
+  text-align: center;
+  color: var(--gray-4, #98a0ae);
+}

@@ -1,0 +1,144 @@
+/* app.wxss — 全局样式与设计变量 */
+page {
+  --green: #2BA471;
+  --green-light: #E8F6F0;
+  --gray-1: #f5f6f8;
+  --gray-2: #eceef1;
+  --gray-3: #c9ced6;
+  --gray-4: #98a0ae;
+  --gray-6: #626a76;
+  --gray-9: #1f2329;
+  --danger: #e34d59;
+  --card-radius: 24rpx;
+
+  /* 主题相关：深色模式下由 .theme-dark 覆盖，页面/组件只引用变量 */
+  --card-bg: #ffffff;
+  --text-inverse: #ffffff;
+  --shadow: 0 2rpx 12rpx rgba(31, 35, 41, 0.04);
+  --page-bg: #f5f6f8;
+
+  background: var(--page-bg);
+  color: var(--gray-9);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 深色主题 ----------
+   挂在页面根节点的 class 上（page 元素本身无法加 class），
+   利用 CSS 变量继承把整棵子树切到深色。 */
+.theme-dark {
+  --page-bg: #16181c;
+  --card-bg: #22262c;
+  --shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.35);
+
+  --green: #3ec38d;
+  --green-light: #1d3a2e;
+  --gray-1: #24272e;
+  --gray-2: #2c3038;
+  --gray-3: #3a4048;
+  --gray-4: #8b93a1;
+  --gray-6: #b6bcc6;
+  --gray-9: #e8eaed;
+  --danger: #f36d78;
+}
+
+/**
+ * 页面根容器必须自己刷底色。
+ *
+ * ⚠️ 不能只依赖 `page { background: var(--page-bg) }`：`--page-bg` 的深色值定义在
+ *    `.theme-dark` 上，而 `.theme-dark` 挂在页面根 view 上 —— CSS 变量只向**后代**
+ *    继承，page 元素永远取到浅色值。wx.setBackgroundColor 也只管窗口背景（下拉刷新
+ *    时露出），不改 page 元素自身的 CSS 背景。
+ *    缺了这条，深色模式下就是「浅灰底 + 浅色文字」，正文几乎看不见。
+ */
+.page {
+  background: var(--page-bg);
+}
+
+view, text, button, input, textarea {
+  box-sizing: border-box;
+}
+
+/* ---------- 通用卡片 ---------- */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
+  padding: 32rpx;
+  margin: 0 24rpx 24rpx;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--gray-9);
+}
+
+.muted { color: var(--gray-4); }
+.sub { font-size: 24rpx; color: var(--gray-4); }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn::after { border: none; }
+.btn:active { opacity: 0.85; transform: scale(0.985); }
+.btn-primary { background: var(--green); color: var(--text-inverse); }
+.btn-ghost { background: var(--gray-2); color: var(--gray-6); }
+.btn-danger { background: #fdecee; color: var(--danger); }
+.btn-disabled { opacity: 0.45; }
+
+/* ---------- 表单 ---------- */
+.field {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid var(--gray-2);
+}
+.field:last-child { border-bottom: none; }
+.field-label {
+  width: 160rpx;
+  flex-shrink: 0;
+  color: var(--gray-6);
+  font-size: 28rpx;
+}
+.field-value { flex: 1; text-align: right; }
+.field-value input, .field-value textarea {
+  width: 100%;
+  text-align: right;
+  font-size: 28rpx;
+  color: var(--gray-9);
+}
+.field-value input::placeholder, .field-value textarea::placeholder { color: var(--gray-3); }
+
+.cell-group { background: var(--card-bg); border-radius: var(--card-radius); overflow: hidden; margin: 0 24rpx 24rpx; }
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 32rpx;
+  border-bottom: 2rpx solid var(--gray-2);
+  font-size: 28rpx;
+}
+.cell:last-child { border-bottom: none; }
+.cell-arrow::after {
+  content: '';
+  width: 14rpx; height: 14rpx;
+  border-right: 3rpx solid var(--gray-3);
+  border-bottom: 3rpx solid var(--gray-3);
+  transform: rotate(-45deg);
+  margin-left: 12rpx;
+}
+
+/* ---------- 布局 ---------- */
+.row { display: flex; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-1 { flex: 1; }

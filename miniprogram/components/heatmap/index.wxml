@@ -1,0 +1,19 @@
+<!-- heatmap：GitHub 风格打卡热力图（Canvas 2D 一次绘制） -->
+<view class="hm-wrap">
+  <canvas
+    type="2d"
+    id="heatmap"
+    class="hm-canvas"
+    style="width:{{ canvasWidth }}px;height:{{ canvasHeight }}px"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+  ></canvas>
+  <view class="hm-legend">
+    <text class="hm-legend-text">少</text>
+    <view class="hm-legend-item" wx:for="{{ legendLevels }}" wx:key="*this"
+      style="background:{{ item }}"></view>
+    <text class="hm-legend-text">多</text>
+    <text class="hm-tip" wx:if="{{ tipText }}">{{ tipText }}</text>
+  </view>
+</view>

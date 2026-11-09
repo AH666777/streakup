@@ -1,0 +1,10 @@
+{
+  "name": "streakup-common",
+  "version": "1.0.0",
+  "description": "StreakUp 云函数公共层：鉴权、响应封装、日期/时区工具、会员校验、streak 计算",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "wx-server-sdk": "^2.6.3"
+  }
+}

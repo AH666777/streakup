@@ -1,0 +1,13 @@
+<!-- progress-ring：完成进度环（Canvas 2D 绘制） -->
+<view class="ring-wrap" style="width:{{ size }}px;height:{{ size }}px">
+  <canvas
+    type="2d"
+    id="ring"
+    class="ring-canvas"
+    style="width:{{ size }}px;height:{{ size }}px"
+  ></canvas>
+  <view class="ring-center">
+    <text class="ring-value">{{ percent }}<text class="ring-unit">%</text></text>
+    <text class="ring-label">{{ label }}</text>
+  </view>
+</view>

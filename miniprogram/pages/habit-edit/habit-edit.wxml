@@ -1,0 +1,175 @@
+<!-- 新建 / 编辑习惯 -->
+<view class="page {{ themeClass }}">
+  <view class="preview" wx:if="{{ form.name }}">
+    <view class="preview-icon" style="background:{{ form.color }}1A;color:{{ form.color }}">{{ form.icon }}</view>
+    <text class="preview-name">{{ form.name }}</text>
+    <text class="preview-freq">{{ freqPreview }}</text>
+  </view>
+
+  <!-- 基础信息 -->
+  <view class="cell-group">
+    <view class="field">
+      <text class="field-label">习惯名称</text>
+      <view class="field-value">
+        <input
+          placeholder="例如：早起、喝水、阅读"
+          value="{{ form.name }}"
+          bindinput="onName"
+          maxlength="20"
+        />
+      </view>
+    </view>
+    <view class="field">
+      <text class="field-label">每日次数</text>
+      <view class="field-value">
+        <input type="number" placeholder="1" value="{{ form.targetCount }}" bindinput="onTarget" />
+      </view>
+    </view>
+    <view class="field-hint">每次打卡要完成的量，例如「喝水 8 杯」——与「每周几次」是两回事</view>
+    <view class="field">
+      <text class="field-label">提醒时间</text>
+      <view class="field-value">
+        <picker mode="time" value="{{ form.remindAt }}" bindchange="onRemind" start="00:00" end="23:59">
+          <text class="{{ form.remindAt ? '' : 'muted' }}">{{ form.remindAt || '不提醒' }}</text>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 图标 -->
+  <view class="card">
+    <text class="card-title">选择图标</text>
+    <view class="icon-grid">
+      <view
+        wx:for="{{ icons }}"
+        wx:key="*this"
+        class="icon-item {{ form.icon === item ? 'active' : '' }}"
+        data-icon="{{ item }}"
+        bindtap="onIcon"
+      >{{ item }}</view>
+    </view>
+  </view>
+
+  <!-- 颜色 -->
+  <view class="card">
+    <text class="card-title">主题色</text>
+    <view class="color-row">
+      <view
+        wx:for="{{ colors }}"
+        wx:key="*this"
+        class="color-item {{ form.color === item ? 'active' : '' }}"
+        style="background:{{ item }}"
+        data-color="{{ item }}"
+        bindtap="onColor"
+      ></view>
+    </view>
+  </view>
+
+  <!-- 适用日期类型 -->
+  <view class="card">
+    <text class="card-title">适用日期</text>
+    <view class="seg">
+      <view
+        wx:for="{{ scopeOptions }}"
+        wx:key="value"
+        class="seg-item {{ form.frequency.scope === item.value ? 'active' : '' }}"
+        data-scope="{{ item.value }}"
+        bindtap="onScope"
+      >{{ item.label }}</view>
+    </view>
+    <text class="sub scope-hint" wx:if="{{ form.frequency.scope === 'workday' }}">
+      周六、周日不出现、不提醒、不计入完成率
+    </text>
+    <text class="sub scope-hint" wx:elif="{{ form.frequency.scope === 'restday' }}">
+      周一至周五不出现、不提醒、不计入完成率
+    </text>
+    <text class="sub scope-hint" wx:else>一周七天都可能需要打卡</text>
+  </view>
+
+  <!-- 频次 -->
+  <view class="card">
+    <text class="card-title">打卡频次</text>
+    <view class="seg">
+      <view
+        wx:for="{{ freqTypes }}"
+        wx:key="value"
+        class="seg-item {{ form.frequency.type === item.value ? 'active' : '' }}"
+        data-type="{{ item.value }}"
+        bindtap="onFreqType"
+      >{{ item.label }}</view>
+    </view>
+
+    <!-- 每周 N 次 -->
+    <block wx:if="{{ form.frequency.type === 'weekly' }}">
+      <!-- 每天都适用时，可以让工作日与休息日各自设目标 -->
+      <view class="switch-row" wx:if="{{ form.frequency.scope === 'all' }}">
+        <view class="switch-text">
+          <text class="freq-label">工作日 / 休息日分开设目标</text>
+          <text class="sub">例如工作日 3 次、周末 1 次</text>
+        </view>
+        <switch checked="{{ form.frequency.split }}" bindchange="onSplit" color="#2BA471" />
+      </view>
+
+      <!-- 单一配额 -->
+      <view class="freq-extra" wx:if="{{ !(form.frequency.split && form.frequency.scope === 'all') }}">
+        <view class="row-between">
+          <text class="freq-label">{{ form.frequency.scope === 'workday' ? '工作日每周' : (form.frequency.scope === 'restday' ? '休息日每周' : '每周') }}</text>
+          <text class="freq-value">{{ form.frequency.times }} 次</text>
+        </view>
+        <slider
+          min="1" max="{{ timesMax }}" step="1" value="{{ form.frequency.times }}"
+          activeColor="#2BA471" block-size="24" show-value="{{ false }}"
+          bindchange="onTimes"
+        />
+      </view>
+
+      <!-- 分区配额 -->
+      <block wx:if="{{ form.frequency.split && form.frequency.scope === 'all' }}">
+        <view class="freq-extra">
+          <view class="row-between">
+            <text class="freq-label">工作日每周</text>
+            <text class="freq-value">{{ form.frequency.workdayTimes }} 次</text>
+          </view>
+          <slider
+            min="0" max="5" step="1" value="{{ form.frequency.workdayTimes }}"
+            activeColor="#2BA471" block-size="24" show-value="{{ false }}"
+            bindchange="onWorkdayTimes"
+          />
+        </view>
+        <view class="freq-extra">
+          <view class="row-between">
+            <text class="freq-label">休息日每周</text>
+            <text class="freq-value">{{ form.frequency.restdayTimes }} 次</text>
+          </view>
+          <slider
+            min="0" max="2" step="1" value="{{ form.frequency.restdayTimes }}"
+            activeColor="#F2994A" block-size="24" show-value="{{ false }}"
+            bindchange="onRestdayTimes"
+          />
+        </view>
+        <text class="sub">两个目标各自独立计数：工作日打满 3 次，周末仍可再打 1 次</text>
+      </block>
+    </block>
+
+    <!-- 自定义星期 -->
+    <view class="freq-extra" wx:if="{{ form.frequency.type === 'custom' }}">
+      <view class="week-row">
+        <view
+          wx:for="{{ weekOptions }}"
+          wx:key="value"
+          class="week-item {{ form.frequency.days.indexOf(item.value) > -1 ? 'active' : '' }} {{ allowedDays.indexOf(item.value) > -1 ? '' : 'off' }}"
+          data-day="{{ item.value }}"
+          bindtap="onWeekday"
+        >{{ item.label }}</view>
+      </view>
+      <text class="sub" wx:if="{{ form.frequency.scope !== 'all' }}">灰色星期不在{{ form.frequency.scope === 'workday' ? '工作日' : '休息日' }}里，选中也不会执行</text>
+      <text class="sub" wx:if="{{ !form.frequency.days.length }}">请至少选择一天</text>
+    </view>
+  </view>
+
+  <view class="footer">
+    <button class="btn btn-primary" bindtap="onSubmit" disabled="{{ submitting }}">
+      {{ submitting ? '保存中…' : (isEdit ? '保存修改' : '创建习惯') }}
+    </button>
+  </view>
+</view>
