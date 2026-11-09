@@ -1,4 +1,4 @@
-# StreakUp
+# 日帧 · StreakUp
 
 > 打卡自律小程序 · 微信原生小程序 + 微信云开发
 >
@@ -118,7 +118,7 @@ streakup/
 │       └── mock/
 │           ├── storage.js          用 Storage 模拟云数据库（Query/Doc/Collection/bulkWrite/事务）
 │           ├── seed.js             种子数据生成（统计值由打卡记录反算）
-│           ├── selftest.js         ✅ Mock 层自检（75 项断言）
+│           ├── selftest.js         ✅ Mock 层自检（109 项断言）
 │           └── streak.js           转发壳 → utils/date.js（两份实现已合并）
 │
 ├── cloudfunctions/                 云函数后端
@@ -227,7 +227,7 @@ throw new BizError(CODE.NOT_FOUND, '...');
 ### 一键自检
 
 ```bash
-# Mock 层：业务规则、幂等、边界、排期与配额、统计区间（84 项断言）
+# Mock 层：业务规则、幂等、边界、排期与配额、统计区间、归档恢复、时基（109 项断言）
 node miniprogram/utils/mock/selftest.js
 
 # 云端公共层：日期/时区/streak/断签/配额（81 项断言）
@@ -240,16 +240,16 @@ node tools/sync-common.js --check   # 只检测漂移，有漂移退出码 1
 # 双实现对拍：同一批输入直接比对 common 与 utils/date.js 的输出（1919 项）
 node tools/check-frequency-parity.js
 
-# 云端运行时冒烟：内存 DB 真跑 habit/checkin/getStats/update/initDb（46 项）
+# 云端运行时冒烟：内存 DB 真跑 habit/checkin/getStats/update/initDb（68 项）
 node tools/smoke-cloud.js
 
 # 编辑页表单行为：用 Page 替身驱动 onScope / onWeekday / validate（12 项）
 node tools/check-habit-edit-form.js
 
-# UI 行为：Canvas 深色配色 / 版本号 / CSV 行序 / 订阅授权（22 项）
+# UI 行为：Canvas 深色配色 / 版本号 / CSV 行序 / 订阅授权 / 官方隐私授权（35 项）
 node tools/check-ui-behaviors.js
 
-# WXML 引用了 data 里不存在的字段（9 个模板）
+# WXML 引用了 data 里不存在的字段（10 个模板）
 node tools/check-wxml-data.js
 
 # require 路径：专抓"目录式 require"和写错的路径
@@ -285,9 +285,9 @@ done
 | `tools/check-frequency-parity.js` | 两份排期实现输出不一致 | 两侧各自自测都过、结果却不同的漂移 |
 | `tools/smoke-cloud.js` | 云函数运行时错误（`db.command` 用法、字段名、事务） | 源码级测试覆盖不到部署路径 |
 | `tools/check-habit-edit-form.js` | 切换适用日期后表单状态错乱、能提交出「不可执行」的习惯 | 页面编排逻辑既非纯函数也点不到，最容易被漏测 |
-| `tools/check-ui-behaviors.js` | Canvas 没换深色配色、版本号取成微信客户端版本、CSV 行序漂移 | 用 Component / Page 替身真跑 `draw()` 与事件，断言具体颜色与行序 |
+| `tools/check-ui-behaviors.js` | Canvas 没换深色配色、版本号取成微信客户端版本、CSV 行序漂移、隐私授权走错通道 | 用 Component / Page / App 替身真跑 `draw()` 与事件，断言具体颜色、行序与授权状态 |
 | `tools/check-wxml-data.js` | 模板引用了 `data` 里不存在的字段 | 小程序对此静默：不报错，只渲染成空白 |
-| `tools/check-release-ready.js` | `USE_MOCK`、模板 ID 前后端不一致、触发器缺失、`file:../common` 回归 | 上线阻塞项散在各处且全都「静默不工作」，收成一条可执行清单 |
+| `tools/check-release-ready.js` | `USE_MOCK`、模板 ID 前后端不一致、`MINIPROGRAM_STATE` 忘改回 formal、官方隐私授权缺失、触发器缺失、`file:../common` 回归 | 上线阻塞项散在各处且全都「静默不工作」，收成一条可执行清单 |
 
 ### 仍建议补充的检查（尚未固化）
 
@@ -404,25 +404,29 @@ done
 | 功能 | 状态 | 说明 |
 |---|---|---|
 | 今日打卡列表 | ✅ | 含进度环、连续天数、今日完成数 |
-| 打卡 / 取消 / 补卡 | ✅ | 去重、幂等、仅昨天可补，有自检覆盖 |
-| 打卡热力图 | ⚠️ | Canvas 一次绘制正常；**色阶与"次数"提示待修**（见第四轮 P2-A） |
-| 习惯新建 / 编辑 / 归档 / 删除 | ✅ | 含免费额度拦截与会员引导 |
-| 数据统计看板 | ⚠️ | 图表渲染正常；**云端星期推导有时区缺陷**（见第四轮 P1-A） |
-| 深色 / 浅色 / 跟随系统主题 | ✅ | 含导航栏与窗口背景同步 |
-| 数据导出（CSV → 剪贴板） | ✅ | 会员权益，含 CSV 转义 |
-| 打卡提醒（订阅消息） | ⚠️ | 代码就绪，**等模板 ID** |
+| 打卡 / 取消 / 补卡 | ✅ | 服务端拒绝未来日期与重复补卡，仅昨天可补；改排期会重算 streak |
+| 打卡热力图 | ✅ | 服务端返回 counts，5 级色阶与触摸「N 次」提示已接通；深色走统一调色板 |
+| 习惯新建 / 编辑 / 归档 / 恢复 / 删除 | ✅ | 含免费额度拦截、改排期重算 streak；归档后可在「我的 - 已归档习惯」恢复或彻底删除 |
+| 数据统计看板 | ✅ | 自然周聚合、每点口径一致；时区统一 Asia/Shanghai；深色 Canvas 走统一调色板 |
+| 深色 / 浅色 / 跟随系统主题 | ✅ | 含导航栏与窗口背景同步，整页底色跟随 `.page` 变量 |
+| 数据导出（CSV → 剪贴板） | ✅ | 会员权益，含 CSV 转义与确定性行序 |
+| 打卡提醒（订阅消息） | ⚠️ | 代码就绪，**等模板 ID**；`miniprogramState` 已配置化，联调可切 developer / trial |
+| 隐私保护指引 | ✅ | 官方 `wx.requirePrivacyAuthorize` + 老基础库回落；微信后台「隐私保护指引」仍需提交 |
+| git 版本控制 | ✅ | 已建仓库、200 文件入库；部署必需的 8 份 `common` 真实副本随仓库走 |
 | 会员支付 | ⚠️ | 未接入微信支付，当前为内测意愿收集 |
 | 打卡小组 / 排行榜 | ❌ | 第二版，`dailyJob` 已预留快照逻辑 |
 | 习惯模板市场 | ❌ | 第二版 |
 
 ### 上线前待办（需要你在后台操作）
 
-- [ ] **AppID** —— 已填入根 `project.config.json`（`wx7d1b5b894f42080a`）
+- [x] **AppID** —— 已填入根 `project.config.json`（`wx7d1b5b894f42080a`）
 - [ ] **ICP 备案** —— 微信后台提交，约 1~2 周
-- [ ] **隐私保护指引** —— 后台必填，未填审核直接拒
+- [ ] **隐私保护指引（微信后台）** —— 后台必填；代码侧已接入官方授权 API，但指引未提交审核则授权不生效
 - [ ] **订阅消息模板** —— 申请后填入 `cloudfunctions/sendRemind/config.js` 的 `DEFAULT_TEMPLATE_ID` 与 `miniprogram/config/index.js` 的 `REMIND_TEMPLATE_ID`（两处必须一致）
+- [ ] **`MINIPROGRAM_STATE` 改回 `formal`** —— 联调期若改成 developer / trial，上传正式版前必须改回（`check-release-ready.js` 会硬校验）
 - [ ] **云数据库集合 + 权限 + 索引** —— 上传 `initDb` 执行一次建 5 个集合；索引含 `remindAt` 需手动建
 - [x] **定时触发器** —— 已写成 `dailyJob/config.json`（`0 5 0 * * * *`）与 `sendRemind/config.json`（`0 * * * * * *`），上传云函数时自动创建
+- [x] **git 版本控制** —— 已 `git init` 并完成基线提交
 - [ ] **`USE_MOCK` 置 false** —— 正式版仍为 Mock 时会弹窗告警（`app.js` 的发布闸门）
 - [ ] **类目与实际功能相符** —— 建议：工具 → 效率
 - [ ] **真机 + 云端联调** —— ⚠️ 见下
@@ -444,17 +448,30 @@ done
 ## 八、常见问题
 
 **Q：改了 `cloudfunctions/common` 后云函数报错找不到模块？**
-先在各云函数目录执行 `npm install` 重新链接 `file:../common`，再重新上传。
+跑 `node tools/sync-common.js` 把源同步进 8 个云函数的 `node_modules/common/`，再重新上传。
+⚠️ 不要再用 `npm install` 去「重新链接 `file:../common`」—— 那个依赖已从所有 `package.json` 删除，
+且 `npm install` 可能清理掉未被声明的 `node_modules/common` 真实副本。用 `sync-common.js --check` 验证。
 
 **Q：统计页在 Mock 下正常，切云端后数字错乱？**
 检查是否有函数**内联重写了日期/星期计算**。云端必须用 `common` 的工具函数（P1-A 就是这么来的）。
 
 **Q：提醒功能不生效？**
-两处模板 ID 都要填：`cloudfunctions/sendRemind/config.js` 的 `DEFAULT_TEMPLATE_ID` 与 `pages/index/index.js:12` 的 `REMIND_TMPL`。未填时功能自动跳过，不报错。
-在开发版 / 体验版测试时还需注意 `sendRemind` 的 `miniprogramState`（当前硬编码为 `formal`，会下发失败）。
+两处模板 ID 都要填：`cloudfunctions/sendRemind/config.js` 的 `DEFAULT_TEMPLATE_ID` 与
+`miniprogram/config/index.js` 的 `REMIND_TEMPLATE_ID`。未填时功能自动跳过，不报错。
+开发版 / 体验版联调时把 `sendRemind/config.js` 的 `MINIPROGRAM_STATE` 改成 `developer` / `trial`，
+否则消息被版本过滤、一条都收不到；上传正式版前改回 `formal`（`check-release-ready.js` 会硬校验）。
 
 **Q：热力图颜色都一样深？**
-已知问题，见第四轮 P2-A：`getHeatmap` 只返回日期不返回次数，导致色阶失效。修复需云端与组件两侧同步改。
+已在 P2-A 修复：`getHeatmap` 返回 `dates + counts`，云端 / Mock / 缓存 / 详情页 / 组件全链路带上次数。
+若仍全同色，先查 `cache.heatmap` 里是不是残留了不带 `counts` 的旧缓存。
+
+**Q：归档的习惯找不回来了？**
+「我的 - 已归档习惯」可列出、恢复或彻底删除。恢复会重新占用免费额度，
+额度已满时返回 429（需先归档其他习惯或开通会员）。
+
+**Q：设备时间调快后打卡点不动？**
+客户端 `resolveToday()` 以服务端日期为权威（本地最多领先 1 天），云端还会拒绝所有未来日期。
+凡是接口返回日期，前端都要 `dateUtil.setServerDate()` 校准，新增接口时别漏。
 
 **Q：`daily-self-check-app/` 是什么？**
 并行的 uni-app 实现，云函数已与主线分叉。**去留待定** —— 需你决定保留哪一套，删除前请勿基于它继续开发。
@@ -481,8 +498,9 @@ done
 ## 十、目录命名与品牌
 
 - 仓库目录名 `streakup` 与配置里的 `projectname` 保持一致（**全小写、无空格**，便于跨平台与命令行处理）
-- 界面展示名当前为英文 **StreakUp**（`app.json` 的 `navigationBarTitleText`、`README` 标题）
-- 中文显示名**待定** —— 定名后需同步：`app.json` 的导航栏标题、各页面 `navigationBarTitleText`、关于页文案
+- 中文显示名已定案为 **日帧**，已同步 `app.json` 导航栏标题、各页面标题、关于页与页脚文案
+- 英文标识 **StreakUp** 仅作为副标题与仓库目录名保留，不再作为界面主标题
+- slogan 方向（未定）：一日一帧 / 把日子一帧一帧存下来
 
 ---
 
