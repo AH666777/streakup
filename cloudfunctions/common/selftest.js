@@ -113,6 +113,20 @@ eq(isTargetDay(wdOnly, MON), true, '仅工作日：周一是适用日');
 eq(isTargetDay(rdOnly, WED), false, '仅休息日：周三不是适用日');
 eq(isTargetDay(rdOnly, SUN), true, '仅休息日：周日是适用日');
 
+/* ---- 法定节假日 / 调休（2026-10 国庆周实测） ---- */
+// 2026-10-07 是国庆假期中的周三 → 应判休息日，workday 习惯当天不适用
+eq(dayKind('2026-10-07'), 'restday', '国庆周三 → 休息日');
+eq(isTargetDay(wdOnly, '2026-10-07'), false, '仅工作日习惯：国庆周三不适用');
+// 2026-10-10 是国庆调休补班周六 → 应判工作日，workday 习惯当天适用
+eq(dayKind('2026-10-10'), 'workday', '调休补班周六 → 工作日');
+eq(isTargetDay(wdOnly, '2026-10-10'), true, '仅工作日习惯：调休周六适用');
+// 国庆周（周一 2026-09-28 起）实际工作日只有 9/28,29,30 三天 → workday 池 = 3
+eq(quotaOf(wdOnly, '2026-09-28').workday, 3, '国庆周工作日池 = 3（非 5）');
+// 回归保护：无节假日的普通日行为与旧版完全一致
+eq(dayKind('2026-10-14'), 'workday', '普通周三仍工作日（回归）');
+eq(dayKind('2026-10-17'), 'restday', '普通周六仍休息日（回归）');
+eq(quotaOf(wdOnly, MON).workday, 5, '非节假日周工作日池仍 = 5（回归）');
+
 /* ---- 周配额 ---- */
 eq(quotaOf({ type: 'daily', scope: 'all' }, MON), { all: 7, workday: 0, restday: 0 }, '每天：本周目标 7');
 eq(quotaOf(wdOnly, MON), { all: 0, workday: 5, restday: 0 }, '仅工作日：本周目标 5');

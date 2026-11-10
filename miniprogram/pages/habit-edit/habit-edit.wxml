@@ -84,6 +84,7 @@
       周一至周五不出现、不提醒、不计入完成率
     </text>
     <text class="sub scope-hint" wx:else>一周七天都可能需要打卡</text>
+    <text class="sub scope-hint holiday-hint">法定节假日与调休补班自动调整，无需手动改适用日</text>
   </view>
 
   <!-- 频次 -->

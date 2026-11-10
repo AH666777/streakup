@@ -504,6 +504,14 @@ async function run() {
     '归档后彻底删除成功');
   ok(state.checkins.every((c) => c.habitId !== 'h_daily'), '打卡记录被一并清理');
 
+  /* ---- 公共层：法定节假日 / 调休感知（云端副本已同步新 dayKind） ---- */
+  eq(common.dayKind('2026-10-07'), 'restday', '国庆周三 → 休息日（云端公共层）');
+  eq(common.dayKind('2026-10-10'), 'workday', '调休补班周六 → 工作日（云端公共层）');
+  eq(common.isTargetDay({ type: 'daily', scope: 'workday' }, '2026-10-07'), false,
+    '仅工作日习惯：国庆周三不适用（云端公共层）');
+  eq(common.quotaOf({ type: 'daily', scope: 'workday' }, '2026-09-28').workday, 3,
+    '国庆周工作日池 = 3（云端公共层）');
+
   console.log(`\n结果：${pass} 通过 / ${fails.length} 失败`);
   if (fails.length) {
     fails.forEach((f) => console.log(`  - ${f}`));

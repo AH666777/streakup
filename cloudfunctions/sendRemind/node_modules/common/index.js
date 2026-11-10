@@ -229,8 +229,101 @@ function isoWeekday(dateStr) {
   return js === 0 ? 7 : js;
 }
 
-/** 日期类型：周六日为休息日，其余为工作日 */
+/**
+ * 法定节假日表（每年底更新；官方发布后替换此表）。
+ * 键为 'YYYY-MM-DD'，值：
+ *   'holiday' = 法定休息（即便原本是工作日也放假）
+ *   'workday' = 调休补班（即便原本是周末也要上班）
+ * 未登记的日期回落「周六日为休息、其余为工作日」的常规规则。
+ * 数据来源：国务院办公厅 2026（2025-11-04）、2027（2026-11-05）放假安排通知。
+ */
+const HOLIDAYS = {
+  '2026-01-01': 'holiday',
+  '2026-01-02': 'holiday',
+  '2026-01-03': 'holiday',
+  '2026-02-14': 'workday',
+  '2026-02-15': 'holiday',
+  '2026-02-16': 'holiday',
+  '2026-02-17': 'holiday',
+  '2026-02-18': 'holiday',
+  '2026-02-19': 'holiday',
+  '2026-02-20': 'holiday',
+  '2026-02-21': 'holiday',
+  '2026-02-22': 'holiday',
+  '2026-02-23': 'holiday',
+  '2026-02-28': 'workday',
+  '2026-04-04': 'holiday',
+  '2026-04-05': 'holiday',
+  '2026-04-06': 'holiday',
+  '2026-05-01': 'holiday',
+  '2026-05-02': 'holiday',
+  '2026-05-03': 'holiday',
+  '2026-05-04': 'holiday',
+  '2026-05-05': 'holiday',
+  '2026-05-09': 'workday',
+  '2026-06-19': 'holiday',
+  '2026-06-20': 'holiday',
+  '2026-06-21': 'holiday',
+  '2026-09-20': 'workday',
+  '2026-09-25': 'holiday',
+  '2026-09-26': 'holiday',
+  '2026-09-27': 'holiday',
+  '2026-10-01': 'holiday',
+  '2026-10-02': 'holiday',
+  '2026-10-03': 'holiday',
+  '2026-10-04': 'holiday',
+  '2026-10-05': 'holiday',
+  '2026-10-06': 'holiday',
+  '2026-10-07': 'holiday',
+  '2026-10-10': 'workday',
+  '2027-01-01': 'holiday',
+  '2027-01-02': 'holiday',
+  '2027-01-03': 'holiday',
+  '2027-01-31': 'workday',
+  '2027-02-05': 'holiday',
+  '2027-02-06': 'holiday',
+  '2027-02-07': 'holiday',
+  '2027-02-08': 'holiday',
+  '2027-02-09': 'holiday',
+  '2027-02-10': 'holiday',
+  '2027-02-11': 'holiday',
+  '2027-02-12': 'holiday',
+  '2027-02-13': 'holiday',
+  '2027-02-14': 'workday',
+  '2027-04-03': 'holiday',
+  '2027-04-04': 'holiday',
+  '2027-04-05': 'holiday',
+  '2027-05-01': 'holiday',
+  '2027-05-02': 'holiday',
+  '2027-05-03': 'holiday',
+  '2027-05-04': 'holiday',
+  '2027-05-05': 'holiday',
+  '2027-05-08': 'workday',
+  '2027-06-09': 'holiday',
+  '2027-09-15': 'holiday',
+  '2027-09-26': 'workday',
+  '2027-10-01': 'holiday',
+  '2027-10-02': 'holiday',
+  '2027-10-03': 'holiday',
+  '2027-10-04': 'holiday',
+  '2027-10-05': 'holiday',
+  '2027-10-06': 'holiday',
+  '2027-10-07': 'holiday',
+  '2027-10-09': 'workday',
+};
+
+/**
+ * 日期类型：先查法定节假日表，命中则直接返回；否则按周末判定。
+ * 这是「工作日 / 休息日」判定的唯一裁决点 —— isTargetDay、segmentOf、
+ * quotaOf（经 countSegmentDays）都依赖它，改这一处全链路即获得节假日感知。
+ * ⚠️ weekly 的配额走显式字段（workdayTimes / restdayTimes），不依赖天数，
+ *    所以节假日不会动 weekly 的「每周 N 次」目标，只影响 daily / 分区习惯的按天计数。
+ * ⚠️ custom（按星期约定）在 isTargetDay 中先行 return，不经过本判定，故不受节假日影响。
+ */
 function dayKind(dateStr) {
+  const tag = HOLIDAYS[dateStr];
+  if (tag === 'holiday') return 'restday';
+  if (tag === 'workday') return 'workday';
   return isoWeekday(dateStr) >= 6 ? 'restday' : 'workday';
 }
 

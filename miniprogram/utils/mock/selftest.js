@@ -230,6 +230,14 @@ async function run() {
   ok(D.isTargetDay(wdOnly, SAT) === false, '仅工作日：周六不是适用日');
   ok(D.isTargetDay(rdOnly, WED) === false, '仅休息日：周三不是适用日');
 
+  // 法定节假日 / 调休（2026-10 国庆周实测）
+  ok(D.dayKind('2026-10-07') === 'restday', '国庆周三 → 休息日');
+  ok(D.isTargetDay(wdOnly, '2026-10-07') === false, '仅工作日习惯：国庆周三不适用');
+  ok(D.dayKind('2026-10-10') === 'workday', '调休补班周六 → 工作日');
+  ok(D.isTargetDay(wdOnly, '2026-10-10') === true, '仅工作日习惯：调休周六适用');
+  ok(D.quotaOf(wdOnly, '2026-09-28').workday === 3, '国庆周工作日池 = 3（非 5）');
+  ok(D.dayKind('2026-10-14') === 'workday', '普通周三仍工作日（回归）');
+
   ok(D.quotaOf({ type: 'daily', scope: 'all' }, MON).all === 7, '每天：本周目标 7');
   ok(D.quotaOf(wdOnly, MON).workday === 5, '仅工作日：本周目标 5');
   ok(D.quotaOf(rdOnly, MON).restday === 2, '仅休息日：本周目标 2');

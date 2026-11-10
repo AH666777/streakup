@@ -42,6 +42,10 @@
 - **凡涉及日期/星期，必须用 `common` 的工具函数，禁止在函数里内联重算**
   （2026-10-16 发现 `getStats` 内联 `new Date(dateStr+'T00:00:00+08:00').getUTCDay()`
   → 拿到前一天 → 统计区间整体偏移一天，400/400 天全错）
+- **「工作日 / 休息日」判定只能有一处裁决点 `dayKind(dateStr)`**（2026-11-10 补节假日时确立）：
+  任何"今天算工作日还是休息日"都走它，因为它会先查 `HOLIDAYS` 表（法定假=休息、调休补班=上班）
+  再回落周末规则。**禁止在别处用 `weekday >= 6` 自行判定日期类型** —— 一旦散落多处，
+  节假日逻辑只在一处生效，调休那天整体错一天。新增/改年份的节假日只需更新 `HOLIDAYS`。
 - **定时云函数要校验调用来源**：`dailyJob`/`sendRemind` 没走 `handle()`，
   客户端可 `callFunction` 直接触发。判据：定时触发时 `OPENID` 为空。
   ✅ **已于 2026-11-09 核实两个函数都已有 `if (OPENID) return fail(403)`**，此条不再是待办
@@ -103,13 +107,13 @@ V8 coverage 的 script 节点**没有 endOffset**：文件总长取所有 range 
 
 ## 验证命令
 ```
-node miniprogram/utils/mock/selftest.js    # 75 项断言
-node cloudfunctions/common/selftest.js     # 81 项（日期/时区/streak/断签/配额）
+node miniprogram/utils/mock/selftest.js    # 115 项（含节假日感知）
+node cloudfunctions/common/selftest.js     # 89 项（含节假日感知）
 node tools/sync-common.js                  # 🔴 改过 common 必跑（否则云端用旧副本）
 node tools/sync-common.js --check          # 漂移检测，有漂移退出码 1
 node tools/check-require-paths.js          # require 路径检查（41 处）
 node tools/check-frequency-parity.js       # 双实现对拍：16 频次 × 21 天 = 1919 项
-node tools/smoke-cloud.js                  # 云端冒烟：内存 DB 真跑 habit/checkin/getStats/update（30 项）
+node tools/smoke-cloud.js                  # 云端冒烟：内存 DB 真跑 habit/checkin/getStats/update（72 项）
 node tools/check-habit-edit-form.js        # 编辑页表单行为：Page 替身驱动（12 项）
 node tools/check-wxml-data.js              # 模板引用了 data 里不存在的字段（9 模板）
 ```
@@ -154,12 +158,13 @@ slogan 方向（未定）：一日一帧 / 把日子一帧一帧存下来。
   - `date.js` 的 `resolveToday(local, server, fresh)` 是时基唯一裁决函数：
     领先 2~7 天钉回服务端，>7 天判定服务端数据陈旧并回落本地
   - `sendRemind/config.js` 的 `MINIPROGRAM_STATE` 联调改 developer/trial，上线必须 formal
-- 自检：mock **109**、common **81**、云端冒烟 **68**、对拍 **1919**、表单 **12**、
+- 自检：mock **115**、common **89**、云端冒烟 **72**、对拍 **1919**、表单 **12**、
   WXML **10 模板**、UI **35**、require **48**、上线就绪 **8/5/0**、common 漂移 **8 副本**，全绿
-- 反向验证 **16 项变异全部报红**；恒真断言与替身形状错误都是靠这轮抓出来的
+- 反向验证累计 **19 项变异全部报红**（16 + 本次节假日 3）；恒真断言与替身形状错误都是靠这轮抓出来的
+- **2026-11-10 已实现法定节假日 / 调休感知**（收口上一轮最明确的功能缺口）：
+  单点改造 `dayKind`（先查 HOLIDAYS 表再回落周末），双份内联 2026/2027 官方放假安排（72 条，每年底更新）；
+  weekly 配额走显式字段不受影响，custom 按星期约定不受影响，daily/分区自动按实际工作日计数
 - 剩余阻塞：`USE_MOCK` 仍 true、订阅模板 ID 空、云集合与索引、微信后台隐私指引、真机联调
-- **下一轮功能缺口**：法定节假日 / 调休未纳入「工作日 / 休息日」判定，
-  目前只按周一~五 / 六日划分，遇调休会整体错一天
 
 ## AppID 已落地（2026-10-16 晚）
 - 真实 AppID：`wx7d1b5b894f42080a`，已写入根 `project.config.json` 与 `miniprogram/project.config.json`（两处都校验过 JSON）
