@@ -17,6 +17,10 @@ project.private.config.json
 # 微信开发者工具本地产物
 .wxcache/
 
+# Vite 构建产物（website/ 网站端，npm run build 可随时还原）
+dist/
+website/dist/
+
 # 云函数本地配置（含 VIP 调试口令，切勿提交）
 .env
 .env.local

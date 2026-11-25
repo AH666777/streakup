@@ -1,0 +1,19 @@
+{
+  "name": "streakup-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "日帧（StreakUp）网站端 —— 游客可浏览，操作需登录",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.5"
+  }
+}
