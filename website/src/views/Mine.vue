@@ -40,7 +40,12 @@ function resetDemo() {
 
 <template>
   <div class="page-narrow">
-    <div class="card">
+    <div class="rise" style="margin-bottom:18px">
+      <div class="eyebrow">设置</div>
+      <h1 class="page-title">我的</h1>
+      <p class="page-lead">你的节奏，你自己定。</p>
+    </div>
+    <div class="card rise rise-1">
       <div class="row-between">
         <div>
           <div style="font-size:18px;font-weight:700">{{ logged ? '已登录' : '演示模式' }}</div>
@@ -58,7 +63,7 @@ function resetDemo() {
       </p>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:10px">主题</div>
       <div class="seg">
         <button v-for="t in [{v:'light',l:'浅色'},{v:'dark',l:'深色'},{v:'system',l:'跟随系统'}]" :key="t.v"
@@ -66,7 +71,7 @@ function resetDemo() {
       </div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:10px">数据</div>
       <div class="field" @click="goArchive" style="cursor:pointer">
         <span class="field-label">已归档习惯</span>
@@ -83,7 +88,7 @@ function resetDemo() {
       <div class="hint">当前有 {{ activeCount }} 个进行中的习惯</div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:8px">关于</div>
       <p class="sub" style="line-height:1.7;margin:0">
         日帧（StreakUp）· 把日子一帧一帧存下来。<br />

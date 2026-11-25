@@ -116,7 +116,7 @@ function submit() {
       </div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:8px">基础信息</div>
       <div class="field"><span class="field-label">习惯名称</span><span class="field-value"><input v-model="form.name" maxlength="20" placeholder="例如：早起、喝水、阅读" /></span></div>
       <div class="field"><span class="field-label">每日次数</span><span class="field-value"><input v-model="form.targetCount" type="number" min="1" /></span></div>
@@ -124,21 +124,21 @@ function submit() {
       <div class="field"><span class="field-label">提醒时间</span><span class="field-value"><input v-model="form.remindAt" type="time" /></span></div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title">选择图标</div>
       <div class="icon-grid">
         <button v-for="i in ICONS" :key="i" class="icon-item" :class="{ active: form.icon === i }" @click="form.icon = i">{{ i }}</button>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title">主题色</div>
       <div class="color-row">
         <button v-for="c in COLORS" :key="c" class="color-item" :class="{ active: form.color === c }" :style="{ background: c }" @click="form.color = c" />
       </div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:10px">适用日期</div>
       <div class="seg">
         <button v-for="s in [{v:'all',l:'每天都适用'},{v:'workday',l:'仅工作日'},{v:'restday',l:'仅休息日'}]" :key="s.v"
@@ -151,7 +151,7 @@ function submit() {
       <div class="hint" style="color:var(--green)">法定节假日与调休补班自动调整，无需手动改适用日</div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:10px">打卡频次</div>
       <div class="seg">
         <button v-for="t in [{v:'daily',l:'每天'},{v:'weekly',l:'每周 N 次'},{v:'custom',l:'自定义星期'}]" :key="t.v"

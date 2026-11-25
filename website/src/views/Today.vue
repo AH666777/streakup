@@ -20,9 +20,24 @@ const percent = computed(() => needCount.value ? Math.min(1, doneCount.value / n
 const dayHabits = computed(() => list.value.filter((h) => h.streakUnit === 'day'))
 const maxStreak = computed(() => dayHabits.value.reduce((m, h) => Math.max(m, h.streak || 0), 0))
 
+// Hero 文案随完成度变化——比固定"今天"更有情绪反馈，但不加任何交互负担
+const heroTitle = computed(() => {
+  if (!list.value.length) return '从一个小习惯开始'
+  if (needCount.value === 0) return '今天没有待办'
+  if (doneCount.value >= needCount.value) return '今天，全部完成'
+  return `今天，还有 ${needCount.value - doneCount.value} 件事`
+})
+const heroSub = computed(() => {
+  if (!list.value.length) return '先做起来，比做好更重要。新建一个习惯，开始记录你的第一帧。'
+  if (needCount.value === 0) return '按你的排期，今天不需要打卡。习惯不是每天都要做，合适的节奏才能长久。'
+  if (doneCount.value >= needCount.value) return '每一帧都算数。今天已经交了答卷，明天继续。'
+  return '把今天过好，就是把日子一帧一帧存下来。'
+})
+
 const checking = ref({})
 // 侧栏热力图取第一个习惯自己的记录（listHabits 不含 dates 字段，必须单独取）
 const sideHeat = computed(() => list.value.length ? store.heatmap(list.value[0]._id, 365) : { dates: [], counts: {} })
+const sideTotal = computed(() => Object.values(sideHeat.value.counts).reduce((a, b) => a + b, 0))
 
 function doCheckin(h) {
   app.requireLogin(() => {
@@ -50,18 +65,28 @@ function goCreate() { app.go('/edit') }
 <template>
   <div class="two-col">
     <section>
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <div style="font-size:20px;font-weight:700;margin-bottom:4px">今天</div>
-            <div class="sub">{{ dateText }}</div>
+      <div class="hero rise">
+        <div class="hero-top">
+          <div class="hero-main">
+            <div class="eyebrow" style="letter-spacing:.02em">{{ dateText }}</div>
+            <h1 class="hero-title">{{ heroTitle }}</h1>
+            <p class="hero-sub">{{ heroSub }}</p>
+            <div class="stat-grid hero-stats">
+              <div class="stat">
+                <span class="stat-num" style="color:var(--amber)">🔥 {{ maxStreak }}</span>
+                <span class="stat-label">最长连续（天）</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num">{{ doneCount }}<span style="font-size:15px;color:var(--gray-4)">/{{ needCount }}</span></span>
+                <span class="stat-label">今日完成</span>
+              </div>
+              <div class="stat">
+                <span class="stat-num">{{ list.length }}</span>
+                <span class="stat-label">进行中习惯</span>
+              </div>
+            </div>
           </div>
-          <ProgressRing :percent="percent" :size="110" :dark="store.theme.mode === 'dark'" label="今日完成" />
-        </div>
-        <div style="display:flex;gap:24px;margin-top:16px;padding-top:16px;border-top:var(--border)">
-          <div><div style="font-size:20px;font-weight:700;color:var(--green)">{{ maxStreak }}</div><div class="sub">最长连续（天）</div></div>
-          <div><div style="font-size:20px;font-weight:700">{{ doneCount }}/{{ needCount }}</div><div class="sub">今日完成</div></div>
-          <div><div style="font-size:20px;font-weight:700">{{ list.length }}</div><div class="sub">进行中习惯</div></div>
+          <ProgressRing :percent="percent" :size="132" :dark="store.theme.mode === 'dark'" label="今日完成" />
         </div>
       </div>
 
@@ -78,8 +103,9 @@ function goCreate() { app.go('/edit') }
       </div>
 
       <div
-        v-for="h in list" :key="h._id"
-        class="habit-card" :class="{ inactive: !h.targetToday }"
+        v-for="(h, i) in list" :key="h._id"
+        class="habit-card rise"
+        :class="[`rise-${Math.min(i + 1, 6)}`, { inactive: !h.targetToday, 'is-done': h.todayDone }]"
         @click="goDetail(h._id)"
       >
         <div class="habit-icon" :style="{ background: h.color + '1A', color: h.color }">{{ h.icon }}</div>
@@ -107,19 +133,28 @@ function goCreate() { app.go('/edit') }
     </section>
 
     <aside>
-      <div class="card">
-        <div class="card-title" style="margin-bottom:12px">打卡热力图</div>
+      <div class="card rise rise-2">
+        <div class="row-between" style="margin-bottom:14px">
+          <div>
+            <div class="card-title">打卡热力图</div>
+            <div class="sub" style="margin-top:2px">过去一年 · {{ list[0]?.name || '—' }}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:19px;font-weight:750;color:var(--green)">{{ sideTotal }}</div>
+            <div class="sub" style="font-size:10px">累计打卡</div>
+          </div>
+        </div>
         <Heatmap
           v-if="list.length"
           :dates="sideHeat.dates" :counts="sideHeat.counts" :target-count="list[0].targetCount"
         />
-        <div class="sub" style="margin-top:8px">点开单个习惯可查看它自己的热力图与精确次数</div>
+        <div class="sub" style="margin-top:10px">点开单个习惯可查看它自己的热力图与精确次数</div>
       </div>
-      <div class="card">
+      <div class="card rise rise-3">
         <div class="card-title" style="margin-bottom:8px">关于演示模式</div>
-        <p class="sub" style="line-height:1.7;margin:0">
-          当前展示的是演示数据，不存在云端。你可以浏览所有页面；
-          打卡、新建、编辑等操作会提示登录。登录数据仅保存在本机浏览器。
+        <p class="sub" style="line-height:1.75;margin:0">
+          当前展示的是演示数据，不存在云端。你可以浏览所有页面；打卡、新建、编辑等操作会提示登录。
+          登录数据仅保存在本机浏览器，不会上传。
         </p>
       </div>
     </aside>

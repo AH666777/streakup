@@ -1,7 +1,8 @@
 /** Canvas / SVG 调色板 —— 移植自 config.PALETTES，深色走独立配色 */
 export const PALETTES = {
   light: {
-    accent: '#2BA471',
+    accent: '#22996a',
+    accent2: '#35b781',
     grid: '#ECEEF1',
     label: '#98a0ae',
     ringTrack: '#ECEEF1',
@@ -11,6 +12,7 @@ export const PALETTES = {
   },
   dark: {
     accent: '#3ec38d',
+    accent2: '#5ad9a6',
     grid: '#3a4048',
     label: '#8b93a1',
     ringTrack: '#3a4048',

@@ -38,7 +38,7 @@ function doCheckin() {
 
 <template>
   <div v-if="detail">
-    <div class="card">
+    <div class="card rise">
       <div class="row-between">
         <div style="display:flex;align-items:center;gap:14px">
           <div class="habit-icon" :style="{ background: detail.color + '1A', color: detail.color }">{{ detail.icon }}</div>
@@ -60,12 +60,12 @@ function doCheckin() {
       </div>
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:12px">打卡热力图</div>
       <Heatmap :dates="detail.hm.dates" :counts="detail.hm.counts" :target-count="detail.targetCount" />
     </div>
 
-    <div class="card">
+    <div class="card rise">
       <div class="card-title" style="margin-bottom:8px">管理</div>
       <p class="sub" style="line-height:1.7">
         归档后这个习惯不再出现在今日列表，历史数据保留，可随时在「我的 - 已归档习惯」恢复。

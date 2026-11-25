@@ -23,16 +23,19 @@ function remove(h) {
 
 <template>
   <div class="page-narrow">
-    <div class="row-between" style="margin-bottom:14px">
-      <h2 style="margin:0;font-size:20px">已归档习惯</h2>
+    <div class="row-between rise" style="margin-bottom:16px">
+      <div>
+        <div class="eyebrow">归档</div>
+        <h1 class="page-title" style="font-size:24px">已归档习惯</h1>
+      </div>
       <button class="btn btn-ghost" @click="app.go('/today')">返回今日</button>
     </div>
-    <div v-if="!list.length" class="card empty">
+    <div v-if="!list.length" class="card empty rise rise-1">
       <div class="empty-icon">📦</div>
       <div>还没有归档的习惯</div>
       <div class="sub" style="margin-top:6px">归档的习惯会出现在这里，可随时恢复</div>
     </div>
-    <div v-for="h in list" :key="h._id" class="habit-card">
+    <div v-for="h in list" :key="h._id" class="habit-card rise">
       <div class="habit-icon" :style="{ background: h.color + '1A', color: h.color }">{{ h.icon }}</div>
       <div class="habit-body">
         <div class="habit-name">{{ h.name }}</div>

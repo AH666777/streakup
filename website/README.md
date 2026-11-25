@@ -57,6 +57,13 @@ website/
 
 `src/core/schedule.js` 是生成物。改排期算法的正确顺序：改 `miniprogram/utils/date.js` + `cloudfunctions/common/index.js` → 跑 `tools/check-frequency-parity.js` 对拍 → 重新生成本文件。禁止只改网站端这一份。
 
+## 视觉设计
+
+- 全局设计系统在 `src/styles/global.css`：柔和氛围光 + 分层阴影 + 卡片内高光 + 克制的入场动效，
+  深浅主题各一套变量；`prefers-reduced-motion` 下动效自动关闭。
+- 今日页 Hero 是视觉焦点，问候文案随完成度变化；进度环与 16 周趋势图共用 `core/palette.js` 的渐变调色板。
+- 追求「耐看」而非「花哨」：没有赛博光效、没有大面积鲜艳色块，层次靠留白、字重和微交互拉开。
+
 ## 自检
 
 ```bash
