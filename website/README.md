@@ -45,11 +45,12 @@ website/
 │   │   ├── schedule.js   ← 由 miniprogram/utils/date.js 自动生成，勿手改
 │   │   ├── seed.js       ← 演示数据；接云端后不再使用
 │   │   ├── store.js      ← 本地数据层；接云端时替换这里
+│   │   ├── gate.js       ← 登录门禁状态机；close/success 两条出口都有断言
 │   │   ├── display.js    ← 文案
 │   │   └── palette.js    ← 主题调色板
 │   ├── components/       ← 进度环 / 热力图 / 登录弹窗 / Toast
 │   └── views/            ← 6 个业务页面
-└── selftest.js           ← Node 里真跑数据层，34 项断言
+└── selftest.js           ← Node 里真跑数据层 + 门禁状态机，46 项断言
 ```
 
 **接入真实后端的唯一替换点**：`src/core/store.js` 的每个方法体改成 `callFunction('habit'/'checkin'/...)`，页面组件无需改动。这与小程序 `utils/adapter` 的替换思路一致——业务规则只在云函数一份。
@@ -59,13 +60,15 @@ website/
 ## 自检
 
 ```bash
-node website/selftest.js    # 34 项：演示数据 / 游客读 / 登录 / 打卡边界 / 改排期重算 / 归档恢复 / 免费额度 / 节假日
+node website/selftest.js    # 46 项：演示数据 / 游客读 / 登录 / 打卡边界 / 改排期重算 / 归档恢复 / 免费额度 / 节假日 / 门禁状态机
 node website/ssrcheck.js    # 6 个页面真渲染，断言关键文案都在（抓模板静默空白）
 ```
 
 反向验证（把实现改回旧版，断言必须报红）：
 - 数据层 4 项：去掉 `streakUnit`、未来日期拦截、create 额度校验、restore 额度校验——全部报红。
 - 渲染层 3 项：改错今日页标题、我的页状态、统计页标题——全部报红。
+- 门禁层 2 项：`close()` 去掉关弹窗、去掉清待办——全部报红。
+  （曾经的 bug：`onLoginClose` 只清 `pendingAction` 忘了关 `loginOpen`，「再逛逛」点了没反应。）
 
 **断言必须查专属文案而非「是否抛错」**：未来日期被「只能补卡昨天」兜底，只查抛错是恒真断言——这是反向验证抓出来的。
 

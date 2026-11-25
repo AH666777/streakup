@@ -124,5 +124,34 @@ check(D.dayKind('2026-10-01') === 'restday', '国庆→休息日')
 check(D.dayKind('2026-10-10') === 'workday', '调休周六→工作日')
 check(D.dayKind('2026-11-25') === 'workday', '普通周三→工作日')
 
+console.log('\n[10] 登录门禁状态机（「再逛逛」必须真的关掉弹窗）')
+// 这是 App.vue 抽出来的纯逻辑，必须真跑 close/success 两条出口——
+// 曾经的 bug：onLoginClose 只清 pendingAction，忘了关 loginOpen，点「再逛逛」毫无反应。
+const { createGate } = await import('./src/core/gate.js')
+let logged = false
+const gate = createGate(() => logged)
+let done = 0
+const act = () => { done += 1 }
+
+check(gate.requireLogin(act, '打卡需要登录') === true, '未登录时写操作被门禁拦下')
+check(gate.loginOpen.value === true, '弹窗已打开')
+check(gate.pendingAction.value?.hint === '打卡需要登录', '用户意图（hint）已记录')
+
+gate.close()
+check(gate.loginOpen.value === false, '点「再逛逛」关闭弹窗（回归断言）')
+check(gate.pendingAction.value === null, '取消后丢弃待办动作')
+check(done === 0, '取消不执行被拦下的操作')
+
+check(gate.requireLogin(act) === true && gate.loginOpen.value === true, '取消后可再次触发门禁')
+const pending = gate.success()
+check(gate.loginOpen.value === false, '登录成功关闭弹窗')
+check(typeof pending === 'function', '登录成功返回待办函数')
+pending()
+check(done === 1, '登录成功后续做刚才的操作')
+
+logged = true
+check(gate.requireLogin(act) === false && done === 2, '已登录时直接执行、不弹窗')
+check(gate.loginOpen.value === false, '已登录时弹窗保持关闭')
+
 console.log(`\n结果：${pass} 通过 / ${fails.length} 失败`)
 if (fails.length) { console.log('失败项:', fails.join('、')); process.exit(1) }

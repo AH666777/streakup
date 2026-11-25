@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, provide } from 'vue'
 import { store } from './core/store.js'
+import { createGate } from './core/gate.js'
 import LoginSheet from './components/LoginSheet.vue'
 import Toast from './components/Toast.vue'
 import Today from './views/Today.vue'
@@ -43,8 +44,9 @@ const navItems = [
 const isMainNav = computed(() => ['/today', '/stats', '/mine'].includes(route.value.path))
 
 /* ---------------- 登录门禁：游客可浏览，写操作才要求登录 ---------------- */
-const loginOpen = ref(false)
-const pendingAction = ref(null)
+// 门禁状态机独立成模块，close/success 两条出口都有断言覆盖（见 selftest.js [10]）
+const gate = createGate(() => store.auth.logged)
+const { loginOpen, pendingAction } = gate
 const toastRef = ref(null)
 
 /**
@@ -52,23 +54,14 @@ const toastRef = ref(null)
  * 已登录：直接执行 fn；未登录：弹登录框，登录成功后自动续做刚才的操作。
  * 这样「不登录也能看，要用才登录」的体验是连贯的，不会丢失用户意图。
  */
-function requireLogin(fn, hint) {
-  if (store.auth.logged) { fn(); return }
-  pendingAction.value = { fn, hint }
-  loginOpen.value = true
-}
+function requireLogin(fn, hint) { gate.requireLogin(fn, hint) }
 
 function onLoginSuccess() {
-  loginOpen.value = false
+  const fn = gate.success()
   toastRef.value?.show('登录成功，已继续刚才的操作')
-  const p = pendingAction.value
-  pendingAction.value = null
-  if (p && typeof p.fn === 'function') {
-    // 等弹窗关闭、状态更新后再执行
-    setTimeout(() => p.fn(), 100)
-  }
+  if (fn) setTimeout(fn, 100)
 }
-function onLoginClose() { pendingAction.value = null }
+function onLoginClose() { gate.close() }
 
 provide('app', {
   go, requireLogin,
