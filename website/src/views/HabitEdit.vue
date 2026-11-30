@@ -8,6 +8,7 @@ const app = inject('app')
 const id = computed(() => app.route.value.params.id)
 const isEdit = computed(() => !!id.value)
 const submitting = ref(false)
+const nameError = ref('')
 
 const ICONS = ['✅', '🏃', '📚', '💧', '🧘', '🌙', '🥗', '💊', '✍️', '🎯', '🚴', '📝', '☀️', '🧹', '🎸', '🧠']
 const COLORS = ['#2BA471', '#3E7BFA', '#9B51E0', '#F2994A', '#EB5757', '#27B4C8', '#7A8B99', '#E2C044']
@@ -71,7 +72,12 @@ function onWeekday(day) {
   form.frequency.days = cur.includes(day) ? cur.filter((d) => d !== day) : [...cur, day].sort((a, b) => a - b)
 }
 function validate() {
-  if (!String(form.name || '').trim()) { app.toast('请填写习惯名称'); return false }
+  nameError.value = ''
+  if (!String(form.name || '').trim()) {
+    nameError.value = '请填写习惯名称'
+    app.toast(nameError.value)
+    return false
+  }
   const f = form.frequency
   if (f.type === 'custom' && !(f.days || []).length) { app.toast('请至少选择一个星期'); return false }
   if (f.type === 'custom' && f.scope !== 'all') {
@@ -118,7 +124,11 @@ function submit() {
 
     <div class="card rise">
       <div class="card-title" style="margin-bottom:8px">基础信息</div>
-      <div class="field"><span class="field-label">习惯名称</span><span class="field-value"><input v-model="form.name" maxlength="20" placeholder="例如：早起、喝水、阅读" /></span></div>
+      <div class="field" :class="{ invalid: !!nameError }">
+        <span class="field-label">习惯名称</span>
+        <span class="field-value"><input v-model="form.name" maxlength="20" placeholder="例如：早起、喝水、阅读" @input="nameError = ''" /></span>
+      </div>
+      <p v-if="nameError" class="field-error" role="alert">{{ nameError }}</p>
       <div class="field"><span class="field-label">每日次数</span><span class="field-value"><input v-model="form.targetCount" type="number" min="1" /></span></div>
       <div class="hint">每次打卡要完成的量，例如「喝水 8 杯」——与「每周几次」是两回事</div>
       <div class="field"><span class="field-label">提醒时间</span><span class="field-value"><input v-model="form.remindAt" type="time" /></span></div>

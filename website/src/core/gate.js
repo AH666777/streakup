@@ -24,6 +24,16 @@ export function createGate(isLogged) {
     return true
   }
 
+  /**
+   * 主动打开登录框（顶栏「登录」/「我的」页入口）。
+   * 与 requireLogin 的区别：这里没有待办动作，登录成功后只关弹窗，不续做任何写操作。
+   * hint 仍可传入，用来说明「登录后能做什么」，但 fn 必须是 null。
+   */
+  function open(hint = '') {
+    pendingAction.value = hint ? { fn: null, hint } : null
+    loginOpen.value = true
+  }
+
   /** 取消：关弹窗 + 丢弃待办，绝不执行被拦下的操作 */
   function close() {
     loginOpen.value = false
@@ -38,5 +48,5 @@ export function createGate(isLogged) {
     return p && typeof p.fn === 'function' ? p.fn : null
   }
 
-  return { loginOpen, pendingAction, requireLogin, close, success }
+  return { loginOpen, pendingAction, requireLogin, open, close, success }
 }

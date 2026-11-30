@@ -32,6 +32,9 @@ function check(cond, name, extra = '') {
   if (cond) { pass += 1; console.log('  PASS', name, extra) }
   else { fails.push(name); console.log('  FAIL', name, extra) }
 }
+async function throwsAsync(promise) {
+  try { await promise; return false } catch (e) { return true }
+}
 
 console.log('\n[1] 演示数据（游客可浏览）')
 store.resetDemo()
@@ -48,9 +51,9 @@ check(store.stats(4).points.length === 4, '未登录可读统计(4周)')
 check(store.heatmap(list[0]._id).dates.length > 0, '未登录可读热力图')
 
 console.log('\n[3] 手机号登录')
-check((() => { try { store.loginByPhone('123', '123456'); return false } catch (e) { return true } })(), '手机号格式校验')
-check((() => { try { store.loginByPhone('13800138000', '123'); return false } catch (e) { return true } })(), '验证码格式校验')
-store.loginByPhone('13800138000', '123456')
+check(await throwsAsync(store.loginByPhone('123', '123456')), '手机号格式校验')
+check(await throwsAsync(store.loginByPhone('13800138000', '123')), '验证码格式校验')
+await store.loginByPhone('13800138000', '123456')
 check(store.auth.logged === true, '登录成功')
 check(store.auth.phone === '13800138000', '手机号已记录')
 
@@ -152,6 +155,39 @@ check(done === 1, '登录成功后续做刚才的操作')
 logged = true
 check(gate.requireLogin(act) === false && done === 2, '已登录时直接执行、不弹窗')
 check(gate.loginOpen.value === false, '已登录时弹窗保持关闭')
+
+console.log('\n[11] 主动登录入口（顶栏「登录」不能变成假待办）')
+logged = false
+gate.close()
+gate.open('主动登录后可保存设置')
+check(gate.loginOpen.value === true, '主动入口能打开弹窗')
+check(gate.pendingAction.value?.hint === '主动登录后可保存设置', '主动入口保留说明文案')
+check(gate.pendingAction.value?.fn === null, '主动入口不携带待办动作')
+check(gate.success() === null, '主动登录成功不续做不存在的操作')
+check(gate.loginOpen.value === false, '主动登录成功关闭弹窗')
+
+console.log('\n[12] 认证服务（可扩展 provider + 表单校验）')
+const authMod = await import('./src/core/auth.js')
+check(authMod.validatePhone('') === '请输入手机号', '空手机号有专属提示')
+check(/11 位/.test(authMod.validatePhone('123')), '手机号格式提示具体')
+check(authMod.validateCode('12') === '验证码是 6 位数字', '验证码格式提示具体')
+check(authMod.maskPhone('13800138000') === '138****8000', '登录态手机号脱敏')
+
+// 用假 provider 验证「换实现不用改页面」：必须真走到 provider，而不是前端演示逻辑
+let sentTo = null
+authMod.configureAuthProvider({
+  id: 'test-provider',
+  async sendCode(phone) { sentTo = phone; return { ok: true, message: '测试验证码已发送' } },
+  async login({ phone }) { return { phone, method: 'phone', token: 'fake' } }
+})
+const badPhone = await authMod.requestCode('123')
+check(badPhone.ok === false && sentTo === null, '非法手机号不调用 provider')
+const sent = await authMod.requestCode('13900139000')
+check(sent.ok === true && sentTo === '13900139000', '合法手机号走 provider.sendCode', sent.message)
+const res = await authMod.loginWithPhone('13900139000', '123456')
+check(res.ok === true && store.auth.provider === 'test-provider', 'provider 可替换且登录态记录来源')
+store.logout()
+authMod.resetAuthProvider()
 
 console.log(`\n结果：${pass} 通过 / ${fails.length} 失败`)
 if (fails.length) { console.log('失败项:', fails.join('、')); process.exit(1) }

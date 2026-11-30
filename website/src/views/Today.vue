@@ -34,6 +34,17 @@ const heroSub = computed(() => {
   return '把今天过好，就是把日子一帧一帧存下来。'
 })
 
+// 首屏欢迎语：按时段问候，比固定「欢迎回来」多一点被看见的感觉
+const greeting = computed(() => {
+  const h = new Date().getHours()
+  if (h < 6) return '夜深了'
+  if (h < 11) return '早上好'
+  if (h < 14) return '中午好'
+  if (h < 18) return '下午好'
+  return '晚上好'
+})
+const welcomeSlogan = '把日子一帧一帧存下来。'
+
 const checking = ref({})
 // 侧栏热力图取第一个习惯自己的记录（listHabits 不含 dates 字段，必须单独取）
 const sideHeat = computed(() => list.value.length ? store.heatmap(list.value[0]._id, 365) : { dates: [], counts: {} })
@@ -68,16 +79,21 @@ function goCreate() { app.go('/edit') }
       <div class="hero rise">
         <div class="hero-top">
           <div class="hero-main">
-            <div class="eyebrow" style="letter-spacing:.02em">{{ dateText }}</div>
-            <h1 class="hero-title">{{ heroTitle }}</h1>
-            <p class="hero-sub">{{ heroSub }}</p>
-            <div class="stat-grid hero-stats">
+            <div class="hero-kicker enter-1">
+              <span class="welcome-dot" aria-hidden="true"></span>
+              <span class="welcome-text">{{ greeting }}，欢迎回来</span>
+              <span class="date-chip">{{ dateText }}</span>
+            </div>
+            <h1 class="hero-title enter-2">{{ heroTitle }}</h1>
+            <p class="hero-slogan enter-3">{{ welcomeSlogan }}</p>
+            <p class="hero-sub enter-3">{{ heroSub }}</p>
+            <div class="stat-grid hero-stats enter-4">
               <div class="stat">
-                <span class="stat-num" style="color:var(--amber)">🔥 {{ maxStreak }}</span>
+                <span class="stat-num stat-fire">🔥 {{ maxStreak }}</span>
                 <span class="stat-label">最长连续（天）</span>
               </div>
               <div class="stat">
-                <span class="stat-num">{{ doneCount }}<span style="font-size:15px;color:var(--gray-4)">/{{ needCount }}</span></span>
+                <span class="stat-num">{{ doneCount }}<span class="stat-total">/{{ needCount }}</span></span>
                 <span class="stat-label">今日完成</span>
               </div>
               <div class="stat">
@@ -86,7 +102,9 @@ function goCreate() { app.go('/edit') }
               </div>
             </div>
           </div>
-          <ProgressRing :percent="percent" :size="132" :dark="store.theme.mode === 'dark'" label="今日完成" />
+          <div class="hero-ring enter-5">
+            <ProgressRing :percent="percent" :size="132" :dark="store.theme.mode === 'dark'" label="今日完成" />
+          </div>
         </div>
       </div>
 

@@ -40,7 +40,7 @@ function provideCtx() {
 }
 
 const cases = [
-  { name: '今日页', file: '/src/views/Today.vue', must: ['今日待打卡', '早起', '喝水', '健身', '打卡热力图'] },
+  { name: '今日页', file: '/src/views/Today.vue', must: ['今日待打卡', '早起', '喝水', '健身', '打卡热力图', '欢迎回来', '把日子一帧一帧存下来。'] },
   { name: '统计页', file: '/src/views/Stats.vue', must: ['近 16 周完成率', '数据概览', '本周'] },
   { name: '我的页', file: '/src/views/Mine.vue', must: ['演示模式', '主题', '已归档习惯', '导出数据'] },
   { name: '归档页', file: '/src/views/Archive.vue', must: ['已归档习惯', '还没有归档的习惯'] },
@@ -49,10 +49,10 @@ const cases = [
 
 let pass = 0
 const fails = []
-async function render(name, file, must) {
+async function render(name, file, must, props = {}) {
   const mod = await vite.ssrLoadModule(file)
   const Comp = mod.default
-  const app = createSSRApp({ setup() { provideCtx(); return () => h(Comp) } })
+  const app = createSSRApp({ setup() { provideCtx(); return () => h(Comp, props) } })
   try {
     const html = await renderToString(app)
     const missing = must.filter((t) => !html.includes(t))
@@ -67,6 +67,13 @@ for (const c of cases) await render(c.name, c.file, c.must)
 
 appRef.value = { path: '/detail', params: { id: store.listHabits(false)[0]._id } }
 await render('详情页', '/src/views/HabitDetail.vue', ['打卡热力图', '累计次数', '归档这个习惯'])
+
+// 登录弹窗与顶栏入口：SSR 断言文案都在，避免「模板字段写错→静默空白」
+await render('登录弹窗', '/src/components/LoginSheet.vue',
+  ['登录后继续使用', '手机号', '验证码', '获取验证码', '再逛逛', '微信登录'],
+  { open: true, hint: '打卡需要登录' })
+await render('应用外壳', '/src/App.vue',
+  ['演示模式', '登录', '今日待打卡', '把日子一帧一帧存下来。'])
 
 console.log(`\n结果：${pass} 通过 / ${fails.length} 失败`)
 await vite.close()

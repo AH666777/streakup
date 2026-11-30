@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, provide } from 'vue'
 import { store } from './core/store.js'
 import { createGate } from './core/gate.js'
+import { maskPhone } from './core/auth.js'
 import LoginSheet from './components/LoginSheet.vue'
 import Toast from './components/Toast.vue'
 import Today from './views/Today.vue'
@@ -56,15 +57,25 @@ const toastRef = ref(null)
  */
 function requireLogin(fn, hint) { gate.requireLogin(fn, hint) }
 
+/** 主动登录入口：顶栏按钮 / 「我的」页按钮都走这里，不携带待办动作 */
+function openLogin(hint) { gate.open(hint) }
+
+const maskedPhone = computed(() => maskPhone(store.auth.phone))
+function doLogout() {
+  store.logout()
+  toastRef.value?.show('已退出登录，仍可浏览演示数据')
+}
+
 function onLoginSuccess() {
   const fn = gate.success()
-  toastRef.value?.show('登录成功，已继续刚才的操作')
+  // 只有「写操作被拦下」才有待办；主动登录不该弹「已继续刚才的操作」
+  toastRef.value?.show(fn ? '登录成功，已继续刚才的操作' : '登录成功，欢迎回来')
   if (fn) setTimeout(fn, 100)
 }
 function onLoginClose() { gate.close() }
 
 provide('app', {
-  go, requireLogin,
+  go, requireLogin, openLogin,
   toast: (msg) => toastRef.value?.show(msg),
   route
 })
@@ -79,14 +90,26 @@ onMounted(() => { store.applyTheme() })
         <span class="brand-mark">◧</span><span>日帧</span>
         <span v-if="!store.auth.logged" class="demo-badge">演示模式</span>
       </div>
-      <nav class="nav" v-if="isMainNav">
+      <nav class="nav" v-if="isMainNav" aria-label="主导航">
         <button
           v-for="n in navItems" :key="n.path"
           class="nav-item" :class="{ active: route.path === n.path }"
           @click="go(n.path)"
         >{{ n.label }}</button>
       </nav>
-      <button v-else class="nav-item" @click="go('/today')">← 返回今日</button>
+      <button v-else class="nav-item back-btn" @click="go('/today')">← 返回今日</button>
+
+      <!-- 登录入口常驻顶栏：游客随时可登录，登录后展示脱敏手机号与退出入口 -->
+      <div class="header-auth">
+        <template v-if="store.auth.logged">
+          <span class="user-chip" :title="`已登录 · ${store.auth.method === 'wechat' ? '微信' : '手机号'}`">
+            <span class="user-avatar">帧</span>
+            <span class="user-phone">{{ store.auth.method === 'wechat' ? '微信用户' : maskedPhone }}</span>
+          </span>
+          <button class="btn btn-text btn-sm" @click="doLogout">退出</button>
+        </template>
+        <button v-else class="btn btn-ghost btn-sm" @click="openLogin()">登录</button>
+      </div>
     </div>
   </header>
 

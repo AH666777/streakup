@@ -1,0 +1,15 @@
+# 统一换行：Windows / macOS / Linux clone 后源码一致
+* text=auto eol=lf
+
+# 二进制资源不打 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+
+# lock 文件保留但不展开巨大 diff
+package-lock.json -diff

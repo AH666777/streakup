@@ -5,15 +5,19 @@
  *    后期接入云端时，只需把本文件的每个方法体换成 callFunction('habit'/'checkin'/...)，
  *    页面组件无需改动（与小程序 utils/adapter 的替换思路一致）。
  *
- * 登录门禁不放在这里 —— 这里只管数据；是否要求登录由 App.vue 的 requireLogin 决定。
+ * 登录门禁与认证协议都不放在这里 —— 门禁在 core/gate.js，认证在 core/auth.js；
+ * 这里只管业务数据，是否要求登录由 App.vue 的 requireLogin 决定。
  */
 
-import { reactive, computed } from 'vue'
+import { reactive } from 'vue'
 import * as D from './schedule.js'
 import { buildDemoData } from './seed.js'
+import {
+  authState, isLoggedIn,
+  loginWithPhone, loginWithWechat, logout as authLogout
+} from './auth.js'
 
 const KEY_DATA = 'streakup:web:data'
-const KEY_AUTH = 'streakup:web:auth'
 const KEY_THEME = 'streakup:web:theme'
 const SEED_VERSION = 1
 
@@ -45,30 +49,25 @@ if (!saved || saved.version !== SEED_VERSION) write(KEY_DATA, state)
 
 function persist() { write(KEY_DATA, state) }
 
-/* ---------------- 登录态（演示） ---------------- */
-const auth = reactive(read(KEY_AUTH, { logged: false, phone: '', method: '', at: '' }))
-
-/**
- * 演示登录：手机号 11 位 + 任意 6 位验证码即通过。
- * ⚠️ 真实短信验证需后端与短信服务；此处仅让「登录后可用」的交互可演示。
+/* ---------------- 登录态（代理到 auth.js） ----------------
+ * 保留 store.auth / store.loginByPhone 这套旧接口，是为了让页面与已有断言不用整批迁移。
+ * 真正的校验、provider 切换、状态持久化都在 core/auth.js；这里只做 throw/返回的适配。
  */
-function loginByPhone(phone, code) {
-  if (!/^1\d{10}$/.test(phone || '')) throw new Error('请输入正确的手机号')
-  if (!/^\d{6}$/.test(code || '')) throw new Error('请输入 6 位验证码')
-  Object.assign(auth, { logged: true, phone, method: 'phone', at: Date.now() })
-  write(KEY_AUTH, auth)
-  return { phone }
+const auth = authState
+
+async function loginByPhone(phone, code) {
+  const res = await loginWithPhone(phone, code)
+  if (!res.ok) throw new Error(res.error)
+  return res.data
 }
 
-/** 微信登录入口预留：当前无企业主体资质，明确提示不可用 */
-function loginByWechat() {
-  throw new Error('微信扫码登录需企业主体资质，当前为演示版，请先用手机号登录')
+async function loginByWechat() {
+  const res = await loginWithWechat()
+  if (!res.ok) throw new Error(res.error)
+  return res.data
 }
 
-function logout() {
-  Object.assign(auth, { logged: false, phone: '', method: '', at: '' })
-  write(KEY_AUTH, auth)
-}
+function logout() { authLogout() }
 
 /* ---------------- 主题 ---------------- */
 const theme = reactive(read(KEY_THEME, { mode: 'system' })) // light / dark / system
@@ -336,7 +335,7 @@ export const store = {
   state, auth, theme,
   applyTheme, setTheme,
   loginByPhone, loginByWechat, logout,
-  isLoggedIn: computed(() => auth.logged),
+  isLoggedIn,
   listHabits, habitDetail,
   checkin, cancelCheckin, saveHabit, archiveHabit, removeHabit,
   heatmap, stats, resetDemo

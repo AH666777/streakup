@@ -2,6 +2,10 @@
 node_modules/
 miniprogram_npm/
 
+# 本地工作区数据（Agent 记忆 / 应用标记）：不属于交付物，也不应进入公开仓库
+.workbuddy/
+.wbapp_*.genie
+
 # ⚠️ 例外：云函数里的 common 是**部署产物**，不是 npm 能还原的依赖。
 # 每个云函数只打包自身目录，require('common') 靠 node_modules/common 的真实副本。
 # 忽略了它们 = clone 之后云函数冷启动直接 MODULE_NOT_FOUND（见 tools/sync-common.js）。
@@ -21,9 +25,10 @@ project.private.config.json
 dist/
 website/dist/
 
-# 云函数本地配置（含 VIP 调试口令，切勿提交）
+# 环境变量：一律不提交；如确需示例，用 .env.example 并只写占位值
 .env
-.env.local
+.env.*
+!.env.example
 
 # 密钥类文件：AppSecret 只存在于微信公众平台，绝不能进代码库
 *secret*.json
@@ -49,3 +54,19 @@ unpackage/
 .vscode/
 .idea/
 *.swp
+
+# 测试覆盖率 / 构建缓存 / 类型检查缓存
+coverage/
+.nyc_output/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# 非交付文档：仓库只保留代码与 README，其余报告/手册/开发书不上传
+# 这些文件仍保留在本地工作区，只是不纳入版本库
+docs/
+代码检查报告.md
+代码检查报告-第四轮复检.md
+代码审查报告-第五轮.md
+uniCloud关联操作手册.md
+备份目录与_streakup_的关系.html

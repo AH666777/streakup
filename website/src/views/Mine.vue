@@ -8,7 +8,7 @@ const themeMode = computed(() => store.theme.mode)
 const activeCount = computed(() => store.listHabits(false).length)
 
 function changeTheme(mode) { store.setTheme(mode) }
-function doLogin() { app.requireLogin(() => {}, '登录后可保存你的设置与数据') }
+function doLogin() { app.openLogin('登录后可保存你的设置与数据') }
 function doLogout() {
   store.logout()
   app.toast('已退出登录，仍可浏览演示数据')
